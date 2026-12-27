@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN" theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Book工坊 · 把一本书装订成一款 App</title>
+  <meta name="description" content="Book工坊：上传封面、图标与章节原稿（支持 EPUB 导入），基于乔布斯传 1.7 底包一键装订成新的 32 位 iOS App。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233498db'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23ffffff' font-family='sans-serif'%3E装%3C/text%3E%3C/svg%3E">
+
+  <!-- 外部字体与图标资源 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.staticfile.org">
+  <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- 主题闪烁防护：在样式表加载后、页面渲染前同步已保存的主题 -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('theme', saved || (prefersDark ? 'night' : 'day'));
+      } catch (e) {
+        document.documentElement.setAttribute('theme', 'day');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+
+  <!-- ======================================================================
+       主导航
+       ====================================================================== -->
+  <nav aria-label="主导航">
+    <ul>
+      <li><a href="#home" class="active" aria-current="page">首页</a></li>
+      <li><a href="#studio">工坊</a></li>
+      <li><a href="#about">说明</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content" class="content">
+    <!-- ====================================================================
+         首页（Hero）
+         ==================================================================== -->
+    <section id="home" class="section hero-section" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <div class="hero-badge">BOOK BINDERY · VOL. 01</div>
+
+        <div class="hero-title">
+          <div class="emoji-wrapper" aria-hidden="true"><span class="wave-emoji">📚</span></div>
+          <h1 id="hero-title" data-text="Book工坊">Book工坊</h1>
+        </div>
+
+        <div class="hero-description">
+          <p class="subtitle">把一本书，重新装订成一款 App</p>
+          <ul class="role-tags" aria-label="站点特性">
+            <li class="role-tag"><i class="fas fa-mobile-alt" aria-hidden="true"></i>iPhone / iPad 适配</li>
+            <li class="role-tag"><i class="fas fa-newspaper" aria-hidden="true"></i>Newsstand 报刊杂志</li>
+            <!--
+            <li class="role-tag"><i class="fas fa-info-circle" aria-hidden="true"></i>关于 · 官网</li>
+            <li class="role-tag"><i class="fas fa-user-slash" aria-hidden="true"></i>无登录 · 无账号</li>
+            -->
+          </ul>
+        </div>
+
+        <!--
+        <p class="hero-lede">
+          上传封面、图标和章节原稿（支持整本 EPUB 导入），保留 iPhone 5 / iPad 适配与报刊杂志形态，生成一本可以安装的新书。底包二进制不动，章节自动用新密钥重新加密。
+        </p>
+        -->
+
+        <div class="typing-container" aria-live="polite">
+          <span class="typing-prefix">现在支持</span>
+          <span class="typing-text"><span class="typed">章节原稿</span></span>
+        </div>
+
+        <div class="hero-links">
+          <a href="#studio" class="hero-link primary">
+            <i class="fas fa-book-open" aria-hidden="true"></i>开始装订
+          </a>
+          <button type="button" class="hero-link secondary" id="loadSample">
+            <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>载入示例素材
+          </button>
+          <span class="base-pill" id="basePill"><i></i><span id="baseText">检查底包…</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         装订工坊
+         ==================================================================== -->
+    <section id="studio" class="section" aria-labelledby="studio-title">
+      <h2 id="studio-title">装订工坊</h2>
+
+      <div class="studio-layout">
+        <!-- ======================= 左：编辑区 ======================= -->
+        <div class="editor">
+          <form id="bookForm" autocomplete="off" novalidate>
+            <section class="panel">
+              <div class="panel-head">
+                <span class="num">01</span>
+                <h3>书籍信息</h3>
+                <span class="hint">出现在封面、目录与设置页</span>
+              </div>
+              <div class="grid two">
+                <label class="field">
+                  <span>书名 <em>*</em></span>
+                  <input name="title" id="fTitle" data-preview maxlength="40" placeholder="例如：小王子" value="我的新书">
+                </label>
+                <label class="field">
+                  <span>作者</span>
+                  <input name="author" id="fAuthor" data-preview maxlength="30" placeholder="例如：圣埃克苏佩里" value="作者名">
+                </label>
+                <label class="field">
+                  <span>桌面显示名</span>
+                  <input name="display_name" id="fDisplay" maxlength="12" placeholder="默认与书名相同">
+                </label>
+                <label class="field">
+                  <span>应用包名 <em>*</em></span>
+                  <input name="bundle_id" id="fBundle" class="mono" value="com.example.mybook" spellcheck="false">
+                </label>
+                <label class="field">
+                  <span>版本号</span>
+                  <input name="version" id="fVersion" value="1.0" maxlength="10">
+                </label>
+                <label class="field">
+                  <span>强调色</span>
+                  <span class="color-field">
+                    <input type="color" id="fAccent" value="#3498DB" aria-label="强调色取色器">
+                    <input name="accent" id="fAccentHex" class="mono" data-preview value="#3498DB" maxlength="7" spellcheck="false">
+                  </span>
+                </label>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <span class="num">02</span>
+                  <h3>封面、图标与刊物</h3>
+                  <span class="hint">没有素材也能先生成</span>
+                </div>
+
+                <div class="drop cover-drop" id="coverZone" role="button" tabindex="0">
+                  <input type="file" id="coverInput" accept="image/*" hidden>
+                  <div class="drop-placeholder">
+                    <span class="drop-icon" aria-hidden="true">
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="6" width="30" height="36" rx="2"/><path d="M16 6v36"/><path d="M22 15h11M22 21h8"/></svg>
+                    </span>
+                    <div>
+                      <strong>上传封面</strong>
+                      <span>竖版图，建议 ≥ 1200×1800。它同时决定启动图和第一页封面背景</span>
+                    </div>
+                  </div>
+                  <div class="drop-preview" id="coverPreview" hidden>
+                    <img id="coverThumb" alt="已选封面缩略图">
+                    <div class="drop-file">
+                      <strong id="coverName"></strong>
+                      <span id="coverMeta"></span>
+                    </div>
+                    <button type="button" class="clear-btn" id="coverClear">移除</button>
+                  </div>
+                </div>
+
+                <div class="drop-row">
+                  <div class="drop mini-drop" id="iconZone" role="button" tabindex="0">
+                    <input type="file" id="iconInput" accept="image/*" hidden>
+                    <div class="mini-empty">
+                      <span class="mini-icon" aria-hidden="true">
+                        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="28" height="28" rx="7"/><circle cx="20" cy="20" r="5"/></svg>
+                      </span>
+                      <div><strong>应用图标</strong><span>可选 · 不传则裁切封面</span></div>
+                    </div>
+                    <div class="mini-filled" id="iconFilled" hidden>
+                      <img id="iconThumb" alt="已选图标缩略图">
+                      <div><strong id="iconName"></strong><span id="iconMeta"></span></div>
+                      <button type="button" class="clear-btn" id="iconClear">移除</button>
+                    </div>
+                  </div>
+
+                  <div class="drop mini-drop" id="logoZone" role="button" tabindex="0">
+                    <input type="file" id="logoInput" accept="image/*" hidden>
+                    <div class="mini-empty">
+                      <span class="mini-icon" aria-hidden="true">
+                        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 20c4-7 8-7 12 0s8 7 12 0 4-4 4-4"/><circle cx="20" cy="20" r="3"/></svg>
+                      </span>
+                      <div><strong>封面底部 Logo</strong><span>可选 · 不传则去掉原「唐茶」</span></div>
+                    </div>
+                    <div class="mini-filled" id="logoFilled" hidden>
+                      <img id="logoThumb" alt="已选 Logo 缩略图">
+                      <div><strong id="logoName"></strong><span id="logoMeta"></span></div>
+                      <button type="button" class="clear-btn" id="logoClear">移除</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <span class="num">03</span>
+                  <h3>章节原稿</h3>
+                  <span class="hint">支持整本 EPUB 导入</span>
+                </div>
+
+                <div class="drop wide-drop" id="chaptersZone" role="button" tabindex="0">
+                  <input type="file" id="chaptersInput" accept=".md,.txt,.markdown,.xhtml,.ncx,.epub" multiple hidden>
+                  <div class="drop-placeholder">
+                    <span class="drop-icon" aria-hidden="true">
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 7h17l8 8v26H12z"/><path d="M29 7v8h8"/><path d="M18 24h13M18 30h13M18 36h8"/></svg>
+                    </span>
+                    <div>
+                      <strong>拖入章节文件，或点击选择</strong>
+                      <span>每章一个 .md / .txt（按文件名排序），或拖入整本 .epub 导入；也支持 .xhtml 高级模式与 toc.ncx</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="list-note" id="chapterNote" hidden></p>
+                <ul class="file-list" id="chapterList"></ul>
+
+                <div class="inline-upload">
+                  <button type="button" class="mini-add" id="imagesBtn">＋ 添加插图</button>
+                  <input type="file" id="imagesInput" accept="image/*" multiple hidden>
+                  <span class="mini-add-note">可选。Markdown 正文里写 <code>![图注](images/文件名.jpg)</code> 引用；EPUB 内嵌图片会自动提取</span>
+                </div>
+                <ul class="chips" id="imageList"></ul>
+              </section>
+
+              <details class="panel details">
+                <summary>
+                  <span class="num">04</span>
+                  <span class="summary-title">高级选项</span>
+                  <span class="summary-hint">UUID、URL Scheme 与版权</span>
+                </summary>
+                <div class="grid two">
+                  <label class="field">
+                    <span>版权文字</span>
+                    <input name="copyright" id="fCopyright" maxlength="50" placeholder="默认：© 作者">
+                  </label>
+                  <label class="field">
+                    <span>书籍 UUID</span>
+                    <input name="uuid" id="fUuid" class="mono" placeholder="留空自动生成（不同书请保持不同）" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>URL Scheme</span>
+                    <input name="url_scheme" id="fUrlScheme" class="mono" placeholder="留空按包名自动生成" spellcheck="false">
+                  </label>
+                </div>
+              </details>
+            </form>
+          </div>
+
+          <!-- ======================= 右：预览与操作 ======================= -->
+          <aside class="stage-wrap">
+            <div class="stage" id="stage">
+              <div class="stage-card">
+                <div class="stage-head">
+                  <h3>实时预览</h3>
+                  <span class="live"><i></i>LIVE</span>
+                </div>
+                <div class="preview-area">
+                  <div class="phone" aria-hidden="true">
+                    <span class="phone-speaker"></span>
+                    <div class="phone-screen"><img id="pvCover" alt="封面预览"></div>
+                    <span class="phone-home"></span>
+                  </div>
+                  <div class="side-previews">
+                    <div class="mini-preview">
+                      <span class="mini-label">主屏幕图标</span>
+                      <div class="icon-frame"><img id="pvIcon" alt="图标预览"></div>
+                    </div>
+                    <div class="mini-preview">
+                      <span class="mini-label">报刊杂志封面</span>
+                      <img id="pvNews" class="news-cover" alt="报刊杂志封面预览">
+                    </div>
+                  </div>
+                </div>
+                <p class="stage-foot" id="pvNote">预览随填写内容实时更新</p>
+              </div>
+
+              <div class="action-card">
+                <button type="button" class="primary-btn" id="buildBtn">
+                  <span id="buildBtnText">生成新书 IPA</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+                <p class="action-hint">底包二进制不动 · 章节自动重新加密 · 输出约 14–25 MB</p>
+
+                <div class="progress" id="progress" hidden>
+                  <div class="bar"><i id="progressBar"></i></div>
+                  <p id="progressText">正在校验 1.7 底包…</p>
+                </div>
+
+                <div class="error-box" id="errorBox" hidden></div>
+
+                <div class="result" id="result" hidden>
+                  <div class="result-icon" aria-hidden="true">✓</div>
+                  <div class="result-main">
+                    <strong id="resultName"></strong>
+                    <span id="resultMeta"></span>
+                  </div>
+                  <a class="download-btn" id="downloadBtn" href="#" download>下载 IPA</a>
+                  <details class="log" id="logDetails">
+                    <summary>查看构建日志</summary>
+                    <pre id="resultLog"></pre>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         使用说明
+         ==================================================================== -->
+    <section id="about" class="section" aria-labelledby="about-title">
+      <h2 id="about-title">使用说明</h2>
+
+      <div class="about-grid">
+        <article class="about-item">
+          <i class="fas fa-mobile-alt" aria-hidden="true"></i>
+          <div>
+            <h4>屏幕适配</h4>
+            <p>保留 iPhone 5（320×568）与 iPad 适配、右侧按钮居中、报刊杂志封面与图标。</p>
+          </div>
+        </article>
+        <article class="about-item">
+          <i class="fas fa-info-circle" aria-hidden="true"></i>
+          <div>
+            <h4>关于按钮</h4>
+            <p>阅读页书签旁的蓝色 i 按钮：点一下弹出「关于」弹窗，显示官网地址 apple.haonp.top。</p>
+          </div>
+        </article>
+        <article class="about-item">
+          <i class="fas fa-file-import" aria-hidden="true"></i>
+          <div>
+            <h4>章节与 EPUB</h4>
+            <p>多章 .md / .txt 按文件名排序，或直接拖入整本 .epub；每章自动加密封装，新书使用独立密钥。</p>
+          </div>
+        </article>
+        <article class="about-item">
+          <i class="fas fa-shield-halved" aria-hidden="true"></i>
+          <div>
+            <h4>安装提示</h4>
+            <p>底包二进制已用 <code>ldid -S</code> 标准签名（ad-hoc），越狱设备可直接安装；也可用爱思助手或开发者证书重签。同名 App 请先卸载旧版，或换一个包名。</p>
+          </div>
+        </article>
+      </div>
+
+      <!--<p class="page-foot">本地工具 · 底包与构建全部在本机完成，不上传任何书籍内容。</p>-->
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       页脚：波浪装饰、站点标识、计时器与备案信息（直接复制自 haonp.top，按需自行修改）
+       ====================================================================== -->
+  <footer>
+    <!-- 三层视差波浪，纯装饰不参与无障碍树 -->
+    <div class="footer-waves" aria-hidden="true">
+      <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+        <defs>
+          <path id="wave-path" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path>
+        </defs>
+        <g class="wave-parallax">
+          <use href="#wave-path" x="50" y="3" fill="rgba(52, 152, 219, 0.1)"></use>
+        </g>
+        <g class="wave-parallax" opacity="0.5">
+          <use href="#wave-path" x="50" y="0" fill="rgba(46, 204, 113, 0.1)"></use>
+        </g>
+        <g class="wave-parallax" opacity="0.3">
+          <use href="#wave-path" x="50" y="6" fill="rgba(155, 89, 182, 0.1)"></use>
+        </g>
+      </svg>
+    </div>
+
+    <div class="footer-content">
+      <div class="footer-divider" aria-hidden="true"></div>
+      <div class="footer-main">
+        <div class="footer-info">
+          <div class="footer-logo">
+            <span class="logo-text">Haonp</span>
+            <span class="logo-dot" aria-hidden="true"></span>
+            <span class="logo-text">Top</span>
+          </div>
+          <p class="footer-copyright">Copyright © 2027 <a class="inline-link" href="https://haonp.top">Hao.</a></p>
+        </div>
+
+        <div class="footer-links">
+          <!-- 站点已运行时间，由 js/script.js 每秒刷新 -->
+          <a class="footer-link" id="timer" aria-label="站点运行时间">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <span>
+              <span id="days">0</span>天
+              <span id="hours">0</span>时
+              <span id="minutes">0</span>分
+              <span id="seconds">0</span>秒
+            </span>
+          </a>
+          <!--
+          <a href="https://icp.gov.moe/?keyword=20255155" target="_blank" rel="noopener noreferrer" class="footer-link">
+            <img src="https://icp.gov.moe/images/ico64.png" alt="萌 ICP 备案图标" width="16" height="16" loading="lazy">
+            <span>萌ICP备20255155号</span>
+          </a>
+          -->
+          <a href="https://github.com/Hao-np/myhome.github.io" target="_blank" rel="noopener noreferrer" class="footer-link">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+            <span>GitHub 提供搭建支持</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 悬浮操作按钮：返回顶部 / 切换主题 -->
+  <button type="button" class="fab back-to-top" data-fab-action="top" aria-label="返回顶部">
+    <span class="fab-icon">↑</span>
+  </button>
+  <button type="button" class="fab theme-toggle" data-fab-action="theme" aria-label="切换到夜间主题" aria-pressed="false">
+    <span class="fab-icon"><i class="fas fa-moon" id="theme-icon" aria-hidden="true"></i></span>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='site.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

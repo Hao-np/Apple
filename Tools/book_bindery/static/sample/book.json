@@ -1,0 +1,13 @@
+{
+  "title": "我的新书",
+  "author": "作者名",
+  "display_name": "我的新书",
+  "bundle_id": "com.example.mybook",
+  "version": "1.0",
+  "uuid": "",
+  "cover": "cover.jpg",
+  "icon": "icon.png",
+  "chapters": "chapters",
+  "accent": "#3498DB",
+  "copyright": "© 2026 作者名"
+}
