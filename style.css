@@ -1,192 +1,15 @@
 /* ==========================================================================
-   Hao 个人主页 · 样式表
-   --------------------------------------------------------------------------
-   目录：
-     01. 设计令牌（浅色 / 深色主题）
-     02. 基础重置与全局排版
-     03. 背景纹理与通用动画
-     04. 页面容器与通用卡片
-     05. 首页 Hero（占视口高度 40%）
-     06. 项目展示
-     07. 悬浮操作按钮（FAB）
-     08. 页脚
-     09. 可访问性与动效偏好
-     10. 响应式适配
+   Apple · 页面专属样式
+   公共主题（设计令牌 / 导航 / 页脚 / FAB / 无障碍）来自：
+   https://haonp.top/shared/theme.css
+   本文件仅包含该站点特有布局与对公共主题的覆盖。
    ========================================================================== */
 
-/* ==========================================================================
-   01. 设计令牌
-   颜色、圆角、阴影、动效与层级集中在此管理；切换深色主题时只需覆盖
-   与表面、文字相关的语义变量，品牌色保持不变。
-   ========================================================================== */
-:root {
-  /* 品牌强调色：主色及其 RGB 三元组（供 rgba 透明度叠加复用） */
-  --accent: #3498db;
-  --accent-rgb: 52, 152, 219;
-  --accent-hover: #2980b9;
-
-  /* 标题渐变与装饰用固定色 */
-  --color-success: #2ecc71;
-  --color-purple: #9b59b6;
-
-  /* 表面色：页面底色、卡片、次级底色、身份标签与页脚 */
-  --bg-primary: #f1f3f5;
-  --surface-card: rgba(255, 255, 255, 0.92);
-  --surface-subtle: #f1f3f5;
-  --surface-chip: rgba(var(--accent-rgb), 0.1);
-  --surface-chip-hover: rgba(var(--accent-rgb), 0.18);
-  --surface-footer: rgba(255, 255, 255, 0.92);
-
-  /* 文字与描边 */
-  --text-primary: #333333;
-  --text-secondary: #666666;
-  --border-color: rgba(17, 17, 17, 0.1);
-  --hover-color: rgba(var(--accent-rgb), 0.1);
-
-  /* 点阵背景：用 RGB 三元组 + 独立透明度表示，深浅主题共用一套渐变 */
-  --dot-rgb: 0, 0, 0;
-  --dot-alpha-fine: 0.15;
-  --dot-alpha-soft: 0.1;
-  --dot-alpha-deep: 0.5;
-
-  /* 页脚顶部分隔条：浅色下低调，深色下切换为品牌色 */
-  --footer-divider-color: rgba(17, 17, 17, 0.08);
-
-  /* 字体栈：中文字体优先，系统字体兜底 */
-  --font-primary: 'ZCOOL KuaiLe', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-
-  /* 圆角、阴影 */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-pill: 999px;
-  --shadow-fab: 0 4px 14px rgba(0, 0, 0, 0.22);
-
-  /* 动效曲线、时长与层级 */
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --duration-fast: 0.2s;
-  --duration-base: 0.3s;
-  --z-fab: 9999;
-}
-
-/* 深色主题：仅覆盖表面、文字、描边与点阵透明度，避免重复定义品牌色 */
-[theme="night"] {
-  color-scheme: dark;
-  --bg-primary: #000000;
-  --surface-card: rgba(17, 17, 17, 0.75);
-  --surface-subtle: rgba(255, 255, 255, 0.05);
-  --surface-chip: rgba(var(--accent-rgb), 0.14);
-  --surface-chip-hover: rgba(var(--accent-rgb), 0.24);
-  --surface-footer: rgba(17, 17, 17, 0.8);
-
-  --text-primary: #ffffff;
-  --text-secondary: #a3aab5;
-  --border-color: rgba(255, 255, 255, 0.12);
-
-  --dot-rgb: 255, 255, 255;
-  --dot-alpha-fine: 0.15;
-  --dot-alpha-soft: 0.1;
-  --dot-alpha-deep: 0.45;
-
-  --footer-divider-color: var(--accent);
-}
-
-/* ==========================================================================
-   02. 基础重置与全局排版
-   ========================================================================== */
-/* 统一盒模型，清除浏览器默认边距与内边距 */
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-/* 锚点跳转（跳过导航、返回顶部）使用平滑滚动 */
-html {
-  scroll-behavior: smooth;
-}
-
-/* 页面基底：三层错位点阵形成纸张 / 星空质感，隐藏横向溢出 */
-body {
-  font-family: var(--font-primary);
-  background-color: var(--bg-primary);
-  background-image:
-    radial-gradient(1px 1px at 50% 50%, rgba(var(--dot-rgb), var(--dot-alpha-fine)) 0%, transparent 100%),
-    radial-gradient(2px 2px at 25% 25%, rgba(var(--dot-rgb), var(--dot-alpha-soft)) 0%, transparent 100%),
-    radial-gradient(2px 2px at 75% 75%, rgba(var(--dot-rgb), var(--dot-alpha-soft)) 0%, transparent 100%);
-  background-size: 50px 50px, 100px 100px, 150px 150px;
-  color: var(--text-primary);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  position: relative;
-  overflow-x: hidden;
-  /* 主题切换时底色与文字平滑过渡 */
-  transition: background-color var(--duration-base) ease, color var(--duration-base) ease;
-}
-
-/* 图片自适应容器宽度且去除行内元素底部空隙 */
-img {
-  max-width: 100%;
-  display: block;
-}
-
-/* 列表与链接基础复位 */
-ul {
-  list-style: none;
-}
-
-a {
-  color: inherit;
-}
-
-/* 正文内嵌链接：品牌色 + 悬停时显示下划线 */
-.inline-link {
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--duration-base) ease;
-}
-
-.inline-link:hover {
-  border-bottom-color: currentColor;
-}
-
-/* ==========================================================================
-   03. 背景纹理与通用动画
-   ========================================================================== */
-/* 固定定位的稀疏星点层：比 body 点阵更大、更淡，缓慢向上漂移形成星空感 */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, rgba(var(--dot-rgb), var(--dot-alpha-deep)) 0%, transparent 100%),
-    radial-gradient(1px 1px at 70% 40%, rgba(var(--dot-rgb), var(--dot-alpha-deep)) 0%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 40% 60%, rgba(var(--dot-rgb), var(--dot-alpha-deep)) 0%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 60% 80%, rgba(var(--dot-rgb), var(--dot-alpha-deep)) 0%, transparent 100%);
-  background-size: 250px 250px, 200px 200px, 150px 150px, 300px 300px;
-  animation: starfield 60s linear infinite;
-  z-index: 0;
-}
-
-/* 内容层统一置于装饰背景之上（FAB 为 fixed，单独创建层叠上下文） */
-.content,
-footer,
-.fab {
-  position: relative;
-  z-index: 1;
-}
-
-/* 星点层匀速上移，循环时首尾画面一致 */
 @keyframes starfield {
   from { transform: translateY(0); }
   to { transform: translateY(-100%); }
 }
 
-/* 区块入场：上移、去模糊并淡入 */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -200,7 +23,6 @@ footer,
   }
 }
 
-/* 首页内容入场：位移与模糊幅度略大于区块，突出首屏 */
 @keyframes slideUp {
   from {
     opacity: 0;
@@ -214,19 +36,16 @@ footer,
   }
 }
 
-/* Hero 背景径向光晕缓慢自转 */
 @keyframes rotate {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-/* 头像上下浮动 */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-15px); }
 }
 
-/* 头像边框在四种不规则圆角间变形，形成液态效果 */
 @keyframes morphing {
   0%, 100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
   25% { border-radius: 58% 42% 75% 25% / 76% 46% 54% 24%; }
@@ -234,13 +53,11 @@ footer,
   75% { border-radius: 33% 67% 58% 42% / 63% 68% 32% 37%; }
 }
 
-/* 呼吸放大：用于头像光晕与页脚圆点 */
 @keyframes pulse {
   0%, 100% { transform: scale(1); opacity: 0.5; }
   50% { transform: scale(1.2); opacity: 0.8; }
 }
 
-/* 挥手表情左右摆动 */
 @keyframes wave {
   0%, 60%, 100% { transform: rotate(0deg); }
   10% { transform: rotate(14deg); }
@@ -250,46 +67,16 @@ footer,
   50% { transform: rotate(10deg); }
 }
 
-/* 渐变文字背景横向流动（标题与页脚 Logo 共用） */
 @keyframes shine {
   from { background-position: 0% center; }
   to { background-position: 200% center; }
 }
 
-/* 页脚波浪水平往复平移 */
 @keyframes wave-move {
   0%, 100% { transform: translate3d(-90px, 0, 0); }
   50% { transform: translate3d(85px, 0, 0); }
 }
 
-/* ==========================================================================
-   04. 页面容器与通用卡片
-   ========================================================================== */
-/* 居中主容器：宽屏 1200px，1280px 以下由响应式规则降到 1000px */
-.content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 0;
-}
-
-/* 每个内容区块：留白 + 入场淡入动画 */
-.section {
-  padding: 2rem 1rem;
-  animation: fadeIn 0.8s ease-out forwards;
-}
-
-/* 项目区外层卡片容器：仅负责内边距与底部间距，网格布局见 06 节 */
-.card {
-  position: relative;
-  padding: 1.5rem 1rem;
-  margin-bottom: 2rem;
-}
-
-/* ==========================================================================
-   05. 首页 Hero
-   目标：高度固定为视口 40%，把 60% 的首屏空间留给项目内容。
-   内部元素按 40vh 下的可用高度紧凑排布，矮屏不撑破比例。
-   ========================================================================== */
 .hero-section {
   min-height: 40vh;
   display: flex;
@@ -300,7 +87,6 @@ footer,
   overflow: hidden;
 }
 
-/* 内容包裹层：相对定位供背景光晕定位，并播放首屏入场动画 */
 .hero-content {
   position: relative;
   max-width: 1000px;
@@ -311,7 +97,6 @@ footer,
   animation: slideUp 1.2s var(--ease-standard);
 }
 
-/* 以内容中心为圆点的低透明品牌色径向光晕，超出部分被父级隐藏 */
 .hero-content::before {
   content: '';
   position: absolute;
@@ -324,7 +109,6 @@ footer,
   animation: rotate 20s linear infinite;
 }
 
-/* 头像与文字纵向居中堆叠 */
 .hero-profile {
   display: flex;
   flex-direction: column;
@@ -332,8 +116,6 @@ footer,
   gap: 0.75rem;
 }
 
-/* 头像容器：默认 140px 并持续上下浮动，光晕以其为定位参照；
-   矮屏由 10 节的响应式规则逐级缩小，以维持 40vh 的首屏比例 */
 .hero-avatar-wrapper {
   position: relative;
   width: 140px;
@@ -341,7 +123,6 @@ footer,
   animation: float 6s ease-in-out infinite;
 }
 
-/* 头像本体：液态圆角 + 品牌色描边与内外发光，做轻微提亮 */
 .hero-avatar {
   width: 100%;
   height: 100%;
@@ -353,7 +134,6 @@ footer,
   animation: morphing 10s linear infinite;
 }
 
-/* 头像背后的模糊光晕：位于头像下层，呼吸脉动 */
 .hero-avatar-glow {
   position: absolute;
   inset: 0;
@@ -367,7 +147,6 @@ footer,
   animation: pulse 3s ease-in-out infinite;
 }
 
-/* 问候标题行：挥手表情与 h1 横向居中排列 */
 .hero-title {
   display: flex;
   align-items: center;
@@ -376,14 +155,12 @@ footer,
   margin-bottom: 0.3rem;
 }
 
-/* 表情容器：以右下角为轴心播放挥手动画 */
 .emoji-wrapper {
   display: inline-block;
   transform-origin: 70% 70%;
   animation: wave 2.5s ease-in-out infinite;
 }
 
-/* 主标题：多色渐变文字 + 流动光泽；行高收窄以适配紧凑首屏 */
 .hero-text h1 {
   position: relative;
   font-size: 2.4rem;
@@ -403,7 +180,6 @@ footer,
   animation: shine 8s linear infinite;
 }
 
-/* 标题背后的模糊光晕层：复制 data-text 文字并整体模糊，位于文字下层 */
 .hero-text h1::after {
   content: attr(data-text);
   position: absolute;
@@ -420,12 +196,10 @@ footer,
   opacity: 0.8;
 }
 
-/* 副标题与身份标签的容器：顶部只留少量空隙，保持首屏紧凑 */
 .hero-description {
   margin: 0.35rem 0 0;
 }
 
-/* 副标题：斜体 slogan，两侧用伪元素绘制半透明引号 */
 .subtitle {
   position: relative;
   display: inline-block;
@@ -445,9 +219,9 @@ footer,
 }
 
 .subtitle::before { left: -1.5rem; top: -0.5rem; }
+
 .subtitle::after { right: -1.5rem; bottom: -0.5rem; }
 
-/* 身份标签行：自动换行，窄屏不溢出 */
 .role-tags {
   display: flex;
   justify-content: center;
@@ -455,7 +229,6 @@ footer,
   gap: 0.6rem;
 }
 
-/* 单个身份标签：胶囊形浅色底 + 品牌色细描边，悬停轻微上浮并加深底色 */
 .role-tag {
   display: inline-flex;
   align-items: center;
@@ -474,15 +247,10 @@ footer,
   background: var(--surface-chip-hover);
 }
 
-/* 标签图标统一使用品牌色 */
 .role-tag i {
   color: var(--accent);
 }
 
-/* ==========================================================================
-   06. 项目展示
-   ========================================================================== */
-/* 双列等宽网格；窄屏（见 10 节）自动折叠为单列 */
 #projects .card {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -490,7 +258,6 @@ footer,
   align-items: start;
 }
 
-/* 项目卡片：半透明毛玻璃表面 + 悬停上浮与品牌色描边 */
 .project-card {
   position: relative;
   padding: 1.2rem;
@@ -508,7 +275,6 @@ footer,
   border-color: var(--accent);
 }
 
-/* 项目预览图：限制最大高度并裁切，悬停轻微放大 */
 .project-image {
   width: 100%;
   max-height: 200px;
@@ -523,7 +289,6 @@ footer,
   transform: scale(1.02);
 }
 
-/* 项目标题与简介 */
 .project-content h3 {
   font-size: 1.4rem;
   margin-bottom: 0.8rem;
@@ -535,7 +300,6 @@ footer,
   color: var(--text-secondary);
 }
 
-/* 技术栈标签行：可换行，与下方链接保持距离 */
 .project-tech {
   display: flex;
   flex-wrap: wrap;
@@ -543,7 +307,6 @@ footer,
   margin-bottom: 1.5rem;
 }
 
-/* 技术栈标签与项目链接共用同一套小胶囊样式 */
 .project-tech li,
 .project-links a {
   display: inline-flex;
@@ -558,283 +321,24 @@ footer,
   transition: background-color var(--duration-base) ease, border-color var(--duration-base) ease;
 }
 
-/* 标签与链接内的图标使用品牌色 */
 .project-tech i,
 .project-links i {
   color: var(--accent);
 }
 
-/* 项目链接组：横向排列、空间不足时换行 */
 .project-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
-/* 链接悬停：底色变浅、描边高亮为品牌色 */
 .project-links a:hover {
   background: var(--hover-color);
   border-color: var(--accent);
 }
 
-/* ==========================================================================
-   07. 悬浮操作按钮（FAB）
-   通过 --fab-index 控制垂直堆叠顺序，新增按钮只需在 HTML 声明索引，
-   不依赖 DOM 顺序或 nth-of-type。
-   ========================================================================== */
-/* 圆形悬浮按钮：固定在右下角，按索引向上排列 */
-.fab {
-  --fab-size: 50px;
-  --fab-index: 0;
-  position: fixed;
-  right: 15px;
-  bottom: calc(15px + var(--fab-index) * (var(--fab-size) + 12px));
-  z-index: var(--z-fab);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--fab-size);
-  height: var(--fab-size);
-  border: none;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #ffffff;
-  cursor: pointer;
-  box-shadow: var(--shadow-fab);
-  transition: transform var(--duration-fast) ease, background-color var(--duration-fast) ease;
-}
-
-/* 悬停放大并加深主色，按下回弹 */
-.fab:hover {
-  transform: scale(1.08);
-  background: var(--accent-hover);
-}
-
-.fab:active {
-  transform: scale(0.96);
-}
-
-/* 按钮图标居中铺满按钮，字号与行高固定避免图标偏移 */
-.fab-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  font-size: 22px;
-  line-height: 1;
-}
-
-/* 按钮垂直顺序：返回顶部在最下方，主题切换在其上方 */
-.back-to-top { --fab-index: 0; }
-.theme-toggle { --fab-index: 1; }
-
-/* ==========================================================================
-   08. 页脚
-   isolation: isolate 建立独立层叠上下文，保证波浪装饰始终位于内容之下，
-   不会被背景或半透明表面吞没。
-   ========================================================================== */
-footer {
-  position: relative;
-  isolation: isolate;
-  margin-top: 4rem;
-  overflow: hidden;
-}
-
-/* 波浪装饰容器：向上偏移到页脚顶部之外，衔接页面内容与页脚背景 */
-.footer-waves {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100px;
-  z-index: 0;
-  transform: translateY(-99%);
-  pointer-events: none;
-}
-
-/* SVG 波浪本体：固定高度，底部留负外边距消除接缝 */
-.waves {
-  position: relative;
-  width: 100%;
-  height: 100px;
-  margin-bottom: -7px;
-}
-
-/* 波浪层公共动画；后两层通过延迟与不同周期制造错位视差 */
-.wave-parallax {
-  animation: wave-move 15s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
-}
-
-.wave-parallax:nth-child(2) { animation-delay: -2s; animation-duration: 17s; }
-.wave-parallax:nth-child(3) { animation-delay: -4s; animation-duration: 20s; }
-
-/* 页脚主体：半透明毛玻璃底，位于波浪之上 */
-.footer-content {
-  position: relative;
-  z-index: 1;
-  padding: 2rem 1rem;
-  background: var(--surface-footer);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-/* 顶部分隔条：浅色下低调灰线，深色下变为品牌色 */
-.footer-divider {
-  height: 3px;
-  margin-bottom: 1.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--footer-divider-color);
-}
-
-/* 左右分栏：左侧站点信息，右侧链接组；窄屏自动换行居中 */
-.footer-main {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2rem;
-}
-
-/* 站点信息列：Logo 与版权纵向排列 */
-.footer-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* Logo 行：文字与脉动圆点 */
-.footer-logo {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* Logo 文字：品牌色 → 主题色的流动渐变，与主标题共用 shine 动画 */
-.logo-text {
-  font-size: 1.8rem;
-  font-weight: 700;
-  background: linear-gradient(120deg,
-    var(--text-primary) 0%,
-    var(--accent) 50%,
-    var(--color-success) 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shine 8s linear infinite;
-}
-
-/* Logo 右侧小圆点：呼吸脉动 */
-.logo-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulse 2s ease-in-out infinite;
-}
-
-/* 版权行 */
-.footer-copyright {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-}
-
-/* 页脚链接组：可换行排布 */
-.footer-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-/* 链接胶囊：浅色底 + 细描边，悬停上浮并高亮描边 */
-.footer-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: transform var(--duration-base) ease, border-color var(--duration-base) ease;
-}
-
-.footer-link:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-/* 链接内图标使用品牌色 */
-.footer-link i {
-  color: var(--accent);
-}
-
-/* 链接内小图标（如备案图标）：固定尺寸，悬停轻微放大 */
-.footer-link img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  transition: transform var(--duration-base) ease;
-}
-
-.footer-link:hover img {
-  transform: scale(1.1);
-}
-
-/* ==========================================================================
-   09. 可访问性与动效偏好
-   ========================================================================== */
-
-/* 跳转正文链接：平时移出视口顶部，键盘聚焦时滑入显示 */
-.skip-link {
-  position: fixed;
-  top: -100px;
-  left: 1rem;
-  z-index: calc(var(--z-fab) + 1);
-  padding: 0.6rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: #ffffff;
-  text-decoration: none;
-  transition: top var(--duration-fast) ease;
-}
-
-.skip-link:focus {
-  top: 1rem;
-}
-
-/* 统一的键盘焦点轮廓：品牌色 2px，外扩 3px 避免贴边 */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* 自定义滚动条：半透明轨道 + 品牌色滑块 */
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track {
-  background: rgba(17, 17, 17, 0.2);
-  border-radius: 5px;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(var(--accent-rgb), 0.35);
-  border-radius: 5px;
-  transition: background-color var(--duration-base) ease;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--accent-rgb), 0.6);
-}
-
-/* 尊重系统「减少动态效果」偏好：几乎关闭所有动画和过渡，并取消平滑滚动 */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-
-  *,
+*,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
@@ -843,78 +347,38 @@ footer {
   }
 }
 
-/* ==========================================================================
-   10. 响应式适配
-   断点从宽到窄依次覆盖：1280px 收窄容器，768px 切为移动布局，
-   480px 进一步压缩字号与内边距；另为矮屏桌面单独压缩首屏。
-   ========================================================================== */
-
-/* 中宽屏：主容器收窄到 1000px */
-@media (max-width: 1280px) {
-  .content { max-width: 1000px; }
-}
-
-/* 平板与小屏手机：容器变窄、卡片单列、首页元素缩小 */
 @media (max-width: 768px) {
-  .content { max-width: 92%; padding: 1rem 0; }
-  .section { padding: 1.5rem 0; }
-  .hero-section { padding: 0.75rem 1rem; }
-
-  /* 压缩首页：保持 40vh 内完整显示且不拥挤 */
-  .hero-text h1 { font-size: 2.05rem; }
-  .hero-avatar-wrapper { width: 112px; height: 112px; }
-  .role-tags { gap: 0.6rem; }
-
-  /* 项目网格折叠为单列，并降低预览图最大高度 */
-  #projects .card { grid-template-columns: 1fr; }
-  .project-image { max-height: 180px; }
-
-  /* 页脚居中堆叠，收窄波浪高度 */
-  .footer-main { flex-direction: column; text-align: center; gap: 1.5rem; }
-  .footer-info { align-items: center; }
-  .footer-links { justify-content: center; }
-
-  .footer-waves, .waves { height: 70px; }
+.hero-section { padding: 0.75rem 1rem; }
+.hero-text h1 { font-size: 2.05rem; }
+.hero-avatar-wrapper { width: 112px; height: 112px; }
+.role-tags { gap: 0.6rem; }
+#projects .card { grid-template-columns: 1fr; }
+.project-image { max-height: 180px; }
+.footer-waves, .waves { height: 70px; }
 }
 
-/* 较矮的桌面窗口（宽度大于 768px、高度 ≤ 760px）：适当缩小头像与标题，
-   在 621–760px 高度区间保住 40% 首屏 */
 @media (min-width: 769px) and (max-height: 760px) {
-  .hero-avatar-wrapper { width: 96px; height: 96px; }
-  .hero-text h1 { font-size: 2.2rem; }
+.hero-avatar-wrapper { width: 96px; height: 96px; }
+.hero-text h1 { font-size: 2.2rem; }
 }
 
-/* 窄屏手机：标题、头像、标签进一步缩小，链接纵向铺满 */
 @media (max-width: 480px) {
-  .content { max-width: 95%; }
-  .card { padding: 1rem 0.5rem; }
-
-  /* 首页元素缩到最小安全尺寸 */
-  .hero-text h1 { font-size: 1.75rem; }
-  .hero-avatar-wrapper { width: 104px; height: 104px; }
-  .subtitle { font-size: 0.95rem; }
-  .subtitle::before { left: -1rem; }
-  .subtitle::after { right: -1rem; }
-  .role-tag { padding: 0.28rem 0.65rem; font-size: 0.76rem; }
-
-  /* 项目卡片：缩小内边距与标题，链接独占一行居中 */
-  .project-card { padding: 1rem; }
-  .project-content h3 { font-size: 1.2rem; }
-  .project-image { max-height: 150px; }
-  .project-links { flex-direction: column; }
-  .project-links a { justify-content: center; }
-
-  /* 页脚：降低波浪、缩小 Logo，链接全宽纵向排列 */
-  .footer-waves, .waves { height: 60px; }
-  .logo-text { font-size: 1.5rem; }
-  .footer-links { flex-direction: column; width: 100%; }
-  .footer-link { width: 100%; justify-content: center; }
+.hero-text h1 { font-size: 1.75rem; }
+.hero-avatar-wrapper { width: 104px; height: 104px; }
+.subtitle { font-size: 0.95rem; }
+.subtitle::before { left: -1rem; }
+.subtitle::after { right: -1rem; }
+.role-tag { padding: 0.28rem 0.65rem; font-size: 0.76rem; }
+.project-card { padding: 1rem; }
+.project-content h3 { font-size: 1.2rem; }
+.project-image { max-height: 150px; }
+.project-links { flex-direction: column; }
+.project-links a { justify-content: center; }
+.footer-waves, .waves { height: 60px; }
 }
 
-/* 极矮视口（高度 ≤ 620px，不限宽度）：进一步压缩头像与文字间距，
-   保证任何常见屏幕下首页都不超过 40% 的高度 */
 @media (max-height: 620px) {
-  .hero-avatar-wrapper { width: 76px; height: 76px; }
-  .hero-description { margin-top: 0.25rem; }
-  .subtitle { margin-bottom: 0.25rem; }
+.hero-avatar-wrapper { width: 76px; height: 76px; }
+.hero-description { margin-top: 0.25rem; }
+.subtitle { margin-bottom: 0.25rem; }
 }

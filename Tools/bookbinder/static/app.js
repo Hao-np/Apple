@@ -587,7 +587,7 @@
         baseReady = true;
         els.basePill.classList.add('ok');
         els.baseText.textContent = data.web_base
-          ? `专用底包就绪 · 1.7 版加固 · ${data.size_mb} MB`
+          ? `专用底包就绪 · ${data.size_mb} MB`
           : `底包就绪 · 旧版 1.7 · ${data.size_mb} MB`;
       } else {
         baseReady = false;

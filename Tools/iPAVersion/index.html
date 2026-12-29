@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPA 最低系统检测</title>
+<meta name="description" content="在浏览器本地读取 iOS IPA 应用包，批量解析每个应用要求的最低 iOS 系统版本、架构与设备支持。文件不上传。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233498db'/%3E%3Crect x='21' y='9' width='22' height='46' rx='6' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 25v16m0 0l-6-6m6 6l6-6' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Hao-np/hao-np.github.io@v1.1.0/dist/theme.css">
+<link rel="stylesheet" href="./style.css">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) { /* 存储不可用时忽略 */ }
+      var prefersDark = false;
+      try { prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* 忽略 */ }
+      var valid = saved === 'night' || saved === 'day';
+      document.documentElement.setAttribute('theme', valid ? saved : (prefersDark ? 'night' : 'day'));
+    })();
+  </script>
+</head>
+<body>
+
+<div class="content">
+
+  <section id="hero" class="section hero-section">
+    <div class="hero-content">
+      <!--
+      <div class="hero-avatar-wrapper" aria-hidden="true">
+        <div class="hero-avatar-glow"></div>
+        <div class="hero-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6.2" y="2.2" width="11.6" height="19.6" rx="2.8"/>
+            <path d="M10.6 5.4h2.8"/>
+            <path d="M12 9.2v6.4m0 0l-2.3-2.3M12 15.6l2.3-2.3"/>
+          </svg>
+        </div>
+      </div>
+      <h1 class="hero-title" data-text="IPA 最低系统检测">IPA 最低系统检测</h1>
+      <p class="subtitle">批量读取，一眼看清最低系统要求</p>
+      <div class="role-tags">
+        <span class="role-tag"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i>批量解析</span>
+        <span class="role-tag"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></i>本地运行</span>
+        <span class="role-tag"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></i>秒级读取</span>
+      </div>
+      -->
+      <div class="hero-actions">
+        <button class="hero-link primary" id="pickFiles" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m0-14l-5 5m5-5l5 5"/></svg>
+          选择 IPA 文件
+        </button>
+        <button class="hero-link secondary" id="pickFolder" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 014.5 6h4.2l2 2.2h8.8A1.5 1.5 0 0121 9.7v8.8a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 18.5z"/></svg>
+          选择文件夹
+        </button>
+      </div>
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="拖入或选择 IPA 文件">
+        <div class="dz-inner">
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15.5V4.2m0 0L8.2 8M12 4.2L15.8 8"/>
+              <path d="M4.2 15.6v2.6a1.9 1.9 0 001.9 1.9h11.8a1.9 1.9 0 001.9-1.9v-2.6"/>
+            </svg>
+          </div>
+          <div class="dz-text">
+            <div class="dz-title" id="dzTitle">把 .ipa 文件拖到这里</div>
+            <div class="dz-sub" id="dzSub">支持一次拖入多个应用包，也可以把整个文件夹拖进来</div>
+          </div>
+          <div class="dz-hint">或点击上方按钮 · 解析全程在浏览器本地完成</div>
+        </div>
+      </div>
+      <input id="filePicker" type="file" accept=".ipa,.zip" multiple hidden>
+      <input id="folderPicker" type="file" webkitdirectory multiple hidden>
+      <div class="progress card" id="progress" hidden>
+        <div class="p-top"><span class="label">正在解析</span><span class="count" id="pCount">0 / 0</span></div>
+        <div class="p-bar"><i id="pFill"></i></div>
+        <div class="p-file" id="pFile"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="section" hidden>
+    <div id="summary" hidden>
+      <div class="stats">
+        <div class="stat"><span class="k">应用数量</span><span class="v" id="stTotal">0</span></div>
+        <div class="stat ok"><span class="k" id="stOkLabel">可安装</span><span class="v" id="stOk">0</span></div>
+        <div class="stat bad"><span class="k">需要更高系统</span><span class="v" id="stBad">0</span></div>
+        <div class="stat"><span class="k">平均最低要求</span><span class="v" id="stAvg">—</span></div>
+      </div>
+      <div class="card dist">
+        <div class="dist-head"><span>最低系统版本分布</span><span class="dist-note" id="distNote"></span></div>
+        <div class="dist-bar" id="distBar"></div>
+      </div>
+    </div>
+
+    <div class="toolbar" id="toolbar" hidden>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索应用名 / Bundle ID / 文件名" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="target">
+        <label for="targetOS">设备系统</label>
+        <input id="targetOS" type="text" list="osList" value="16.0" autocomplete="off" spellcheck="false" aria-label="设备 iOS 版本">
+        <datalist id="osList"></datalist>
+      </div>
+      <div class="tb-spacer"></div>
+      <button class="btn-sm" id="btnCsv" type="button">导出 CSV</button>
+      <button class="btn-sm" id="btnJson" type="button">导出 JSON</button>
+      <button class="btn-sm" id="btnClear" type="button">清空</button>
+    </div>
+
+    <div class="card table-card" id="tableCard" hidden>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-key="name"><span>应用</span><i class="ar"></i></th>
+              <th data-key="version"><span>版本</span><i class="ar"></i></th>
+              <th data-key="minOS"><span>最低系统</span><i class="ar"></i></th>
+              <th><span>架构</span></th>
+              <th><span>设备</span></th>
+              <th data-key="status"><span>状态</span><i class="ar"></i></th>
+              <th data-key="size"><span>大小</span><i class="ar"></i></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty-filter" id="emptyFilter" hidden>没有匹配的应用，换个关键词试试</div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <h2 class="section-title">使用说明</h2>
+    <div class="info-grid">
+      <div class="card info">
+        <h3><i></i>读取了哪些信息</h3>
+        <ul>
+          <li>最低系统版本 <code>MinimumOSVersion</code></li>
+          <li>应用名、Bundle ID、版本号</li>
+          <li>支持的架构：arm64、arm64e、armv7…</li>
+          <li>设备家族：iPhone、iPad、Mac</li>
+          <li>安装包大小与构建 SDK</li>
+        </ul>
+      </div>
+      <div class="card info">
+        <h3 class="c"><i></i>如何工作</h3>
+        <p>IPA 是 ZIP 压缩包。浏览器直接定位 <code>Payload/*.app/Info.plist</code>，解析二进制 bplist 或 XML plist，并读取主可执行文件的 Mach-O 头。按需流式解压，不需要把整包读进内存。</p>
+        <blockquote>不上传文件，不使用服务器</blockquote>
+      </div>
+      <div class="card info">
+        <h3 class="v"><i></i>注意事项</h3>
+        <p>最低系统版本来自应用包内的 <code>Info.plist</code>，与 App Store 上的“需要 iOS xx 或更高版本”含义一致。企业分发、TestFlight 或修改过的包可能不同；个别包缺少该字段时会读取可执行文件里的构建版本。</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+  <footer>
+    <!-- 三层视差波浪，纯装饰不参与无障碍树 -->
+    <div class="footer-waves" aria-hidden="true">
+      <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+        <defs>
+          <path id="wave-path" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path>
+        </defs>
+        <g class="wave-parallax">
+          <use href="#wave-path" x="50" y="3" fill="rgba(52, 152, 219, 0.1)"></use>
+        </g>
+        <g class="wave-parallax" opacity="0.5">
+          <use href="#wave-path" x="50" y="0" fill="rgba(46, 204, 113, 0.1)"></use>
+        </g>
+        <g class="wave-parallax" opacity="0.3">
+          <use href="#wave-path" x="50" y="6" fill="rgba(155, 89, 182, 0.1)"></use>
+        </g>
+      </svg>
+    </div>
+
+    <div class="footer-content">
+      <div class="footer-divider" aria-hidden="true"></div>
+      <div class="footer-main">
+        <div class="footer-info">
+          <div class="footer-logo">
+            <span class="logo-text">Apple</span>
+            <span class="logo-dot" aria-hidden="true"></span>
+            <span class="logo-text">Haonp</span>
+            <span class="logo-dot" aria-hidden="true"></span>
+            <span class="logo-text">Top</span>
+          </div>
+          <p class="footer-copyright">Copyright © 2027 <a class="inline-link" href="https://haonp.top">Hao.</a></p>
+        </div>
+
+        <div class="footer-links">
+          <!-- 站点已运行时间，由 js/script.js 每秒刷新 -->
+          <a class="footer-link" id="timer" aria-label="站点运行时间">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <span>
+              <span id="days">0</span>天
+              <span id="hours">0</span>时
+              <span id="minutes">0</span>分
+              <span id="seconds">0</span>秒
+            </span>
+          </a>
+          <!--
+          <a href="https://icp.gov.moe/?keyword=20255155" target="_blank" rel="noopener noreferrer" class="footer-link">
+            <img src="https://icp.gov.moe/images/ico64.png" alt="萌 ICP 备案图标" width="16" height="16" loading="lazy">
+            <span>萌ICP备20255155号</span>
+          </a>
+          -->
+          <a href="https://github.com/Hao-np/myhome.github.io" target="_blank" rel="noopener noreferrer" class="footer-link">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+            <span>GitHub 提供搭建支持</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+<button class="fab back-to-top" id="backToTop" type="button" data-fab-action="top" aria-label="滑动到底部" title="滑动到底部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fab-icon" d="M12 5v14m0 0l-6-6m6 6l6-6"/></svg>
+</button>
+<button class="fab theme-toggle" id="themeToggle" type="button" data-fab-action="theme" aria-label="切换到夜间主题" aria-pressed="false" title="切换到夜间主题">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./script.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/Hao-np/hao-np.github.io@v1.1.0/dist/fab-button.js"></script>
+</body>
+</html>

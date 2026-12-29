@@ -15,18 +15,18 @@
   <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Hao-np/hao-np.github.io@v1.1.0/dist/theme.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
   <!-- 主题闪烁防护：在样式表加载后、页面渲染前同步已保存的主题 -->
   <script>
     (function () {
-      try {
-        var saved = localStorage.getItem('theme');
-        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('theme', saved || (prefersDark ? 'night' : 'day'));
-      } catch (e) {
-        document.documentElement.setAttribute('theme', 'day');
-      }
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) { /* 存储不可用时忽略 */ }
+      var prefersDark = false;
+      try { prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* 忽略 */ }
+      var valid = saved === 'night' || saved === 'day';
+      document.documentElement.setAttribute('theme', valid ? saved : (prefersDark ? 'night' : 'day'));
     })();
   </script>
 </head>
@@ -50,7 +50,7 @@
          ==================================================================== -->
     <section id="home" class="section hero-section" aria-labelledby="hero-title">
       <div class="hero-content">
-        <div class="hero-badge">BOOK BINDERY · VOL. 01</div>
+        <!--<div class="hero-badge">BOOK BINDERY · VOL. 01</div>-->
 
         <div class="hero-title">
           <div class="emoji-wrapper" aria-hidden="true"><span class="wave-emoji">📚</span></div>
@@ -60,16 +60,20 @@
         <div class="hero-description">
           <p class="subtitle">把一本书，重新装订成一款 App</p>
           <ul class="role-tags" aria-label="站点特性">
-            <li class="role-tag"><i class="fas fa-mobile-alt" aria-hidden="true"></i>iPhone 5 / iPad 适配</li>
+            <li class="role-tag"><i class="fas fa-mobile-alt" aria-hidden="true"></i>iPhone / iPad 适配</li>
             <li class="role-tag"><i class="fas fa-newspaper" aria-hidden="true"></i>Newsstand 报刊杂志</li>
+            <!--
             <li class="role-tag"><i class="fas fa-info-circle" aria-hidden="true"></i>关于 · 官网</li>
             <li class="role-tag"><i class="fas fa-user-slash" aria-hidden="true"></i>无登录 · 无账号</li>
+            -->
           </ul>
         </div>
 
+        <!--
         <p class="hero-lede">
           上传封面、图标和章节原稿（支持整本 EPUB 导入），保留 iPhone 5 / iPad 适配与报刊杂志形态，生成一本可以安装的新书。底包二进制不动，章节自动用新密钥重新加密。
         </p>
+        -->
 
         <div class="typing-container" aria-live="polite">
           <span class="typing-prefix">现在支持</span>
@@ -347,7 +351,7 @@
         </article>
       </div>
 
-      <p class="page-foot">本地工具 · 底包与构建全部在本机完成，不上传任何书籍内容。</p>
+      <!--<p class="page-foot">本地工具 · 底包与构建全部在本机完成，不上传任何书籍内容。</p>-->
     </section>
   </main>
 
@@ -378,6 +382,8 @@
       <div class="footer-main">
         <div class="footer-info">
           <div class="footer-logo">
+            <span class="logo-text">Apple</span>
+            <span class="logo-dot" aria-hidden="true"></span>
             <span class="logo-text">Haonp</span>
             <span class="logo-dot" aria-hidden="true"></span>
             <span class="logo-text">Top</span>
@@ -396,30 +402,35 @@
               <span id="seconds">0</span>秒
             </span>
           </a>
+          <!--
           <a href="https://icp.gov.moe/?keyword=20255155" target="_blank" rel="noopener noreferrer" class="footer-link">
             <img src="https://icp.gov.moe/images/ico64.png" alt="萌 ICP 备案图标" width="16" height="16" loading="lazy">
             <span>萌ICP备20255155号</span>
           </a>
+          
           <a href="https://github.com/Hao-np/myhome.github.io" target="_blank" rel="noopener noreferrer" class="footer-link">
             <i class="fa-brands fa-github" aria-hidden="true"></i>
             <span>GitHub 提供搭建支持</span>
           </a>
+          -->
         </div>
       </div>
     </div>
   </footer>
 
   <!-- 悬浮操作按钮：返回顶部 / 切换主题 -->
-  <button type="button" class="fab back-to-top" data-fab-action="top" aria-label="返回顶部">
-    <span class="fab-icon">↑</span>
-  </button>
-  <button type="button" class="fab theme-toggle" data-fab-action="theme" aria-label="切换到夜间主题" aria-pressed="false">
-    <span class="fab-icon"><i class="fas fa-moon" id="theme-icon" aria-hidden="true"></i></span>
-  </button>
+  <button class="fab back-to-top" type="button" data-fab-action="top" aria-label="滑动到底部" title="滑动到底部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fab-icon" d="M12 5v14m0 0l-6-6m6 6l6-6"/></svg>
+</button>
+  <button class="fab theme-toggle" type="button" data-fab-action="theme" aria-label="切换到夜间主题" aria-pressed="false" title="切换到夜间主题">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+</button>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="{{ url_for('static', filename='site.js') }}"></script>
+  <!--<script src="{{ url_for('static', filename='fab-button.js') }}"></script>-->
+  <script src="https://cdn.jsdelivr.net/gh/Hao-np/hao-np.github.io@v1.1.0/dist/fab-button.js"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
  *   1. 导航高亮：根据滚动位置同步 nav .active 与 aria-current
  *   2. 打字机效果：循环展示支持的功能关键词
  *   3. 页脚计时器：实时显示从建站日期至今的天/时/分/秒
- *   4. FAB：返回顶部 / 切换日间·夜间主题
+ *   4. FAB 由独立 fab-button.js 负责（返回顶部 / 切换日间·夜间主题）
  */
 (() => {
   'use strict';
@@ -20,32 +20,6 @@
 
   /** 建站时间（页脚计时用，可直接改成你的日期；月份从 0 开始） */
   const START_DATE = new Date(2026, 11, 25, 0, 0, 0);
-
-  const html = document.documentElement;
-  const THEME_STORAGE_KEY = 'theme';
-  const TOP_THRESHOLD = 10;
-
-  /* ========================================================================
-     本地存储：隐私模式或禁用 Cookie 时降级为内存读写
-     ======================================================================== */
-  const store = {
-    memory: null,
-    get(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch (_) {
-        return this.memory;
-      }
-    },
-    set(key, value) {
-      this.memory = value;
-      try {
-        localStorage.setItem(key, value);
-      } catch (_) {
-        // 忽略存储不可用错误
-      }
-    }
-  };
 
   /* ========================================================================
      1. 导航高亮
@@ -221,88 +195,12 @@
   }
 
   /* ========================================================================
-     4. 主题切换与返回顶部
-     ======================================================================== */
-  function syncThemeButton(isNight) {
-    const btn = document.querySelector('[data-fab-action="theme"]');
-    if (!btn) return;
-    const icon = btn.querySelector('#theme-icon');
-    if (icon) {
-      icon.classList.toggle('fa-moon', isNight);
-      icon.classList.toggle('fa-sun', !isNight);
-    }
-    btn.setAttribute('aria-pressed', String(isNight));
-    btn.setAttribute('aria-label', isNight ? '切换到日间主题' : '切换到夜间主题');
-  }
-
-  function initTheme() {
-    const saved = store.get(THEME_STORAGE_KEY);
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initial = saved === 'night' || saved === 'day' ? saved : (prefersDark ? 'night' : 'day');
-
-    html.setAttribute('theme', initial);
-    syncThemeButton(initial === 'night');
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    mediaQuery.addEventListener('change', (event) => {
-      if (store.get(THEME_STORAGE_KEY)) return;
-      const next = event.matches ? 'night' : 'day';
-      html.setAttribute('theme', next);
-      syncThemeButton(next === 'night');
-    });
-  }
-
-  function initBackToTopIcon() {
-    const topBtn = document.querySelector('.fab[data-fab-action="top"]');
-    if (!topBtn) return;
-    const icon = topBtn.querySelector('.fab-icon');
-    let ticking = false;
-
-    function toggleIcon() {
-      const isTop = window.scrollY < TOP_THRESHOLD;
-      if (icon) icon.textContent = isTop ? '↓' : '↑';
-      topBtn.setAttribute('aria-label', isTop ? '滑动到底部' : '返回顶部');
-    }
-
-    toggleIcon();
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        toggleIcon();
-        ticking = false;
-      });
-    }, { passive: true });
-  }
-
-  function bindFabActions() {
-    document.addEventListener('click', (event) => {
-      const btn = event.target.closest('.fab[data-fab-action]');
-      if (!btn) return;
-      const action = btn.dataset.fabAction;
-      if (action === 'top') {
-        const isTop = window.scrollY < TOP_THRESHOLD;
-        window.scrollTo({ top: isTop ? document.body.scrollHeight : 0, behavior: 'smooth' });
-      } else if (action === 'theme') {
-        const isNight = html.getAttribute('theme') === 'night';
-        const nextTheme = isNight ? 'day' : 'night';
-        html.setAttribute('theme', nextTheme);
-        syncThemeButton(nextTheme === 'night');
-        store.set(THEME_STORAGE_KEY, nextTheme);
-      }
-    });
-  }
-
-  /* ========================================================================
      统一初始化
      ======================================================================== */
   function init() {
     initNavHighlight();
     initTypewriter();
     initSiteTimer();
-    initTheme();
-    initBackToTopIcon();
-    bindFabActions();
   }
 
   if (document.readyState === 'loading') {

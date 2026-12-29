@@ -1,58 +1,23 @@
 /* ==========================================================================
-   Book工坊 · 样式表
-   --------------------------------------------------------------------------
-   视觉体系参考 haonp.top：蓝色强调色、明/暗双主题、点阵背景、毛玻璃导航、
-   流光 Hero、波浪页脚与悬浮按钮。工坊表单与预览沿用原有功能结构。
+   bookbinder · 页面专属样式
+   公共主题（设计令牌 / 导航 / 页脚 / FAB / 无障碍）来自：
+   https://haonp.top/shared/theme.css
+   本文件仅包含该站点特有布局与对公共主题的覆盖。
    ========================================================================== */
 
-/* ==========================================================================
-   01. 设计令牌
-   ========================================================================== */
 :root {
-  /* 品牌色 */
-  --accent: #3498db;
-  --accent-rgb: 52, 152, 219;
-  --accent-hover: #2980b9;
-  --color-success: #2ecc71;
-  --color-purple: #9b59b6;
-  --color-gold: #f1c40f;
   --danger: #e74c3c;
-
-  /* 表面与文字 */
-  --bg-primary: #f1f3f5;
-  --bg-elevated: #ffffff;
-  --surface-card: rgba(255, 255, 255, 0.92);
-  --surface-subtle: #f1f3f5;
-  --surface-nav: rgba(255, 255, 255, 0.72);
   --surface-chip: rgba(52, 152, 219, 0.1);
   --surface-chip-hover: rgba(52, 152, 219, 0.18);
-  --surface-footer: rgba(255, 255, 255, 0.92);
   --surface-input: #ffffff;
   --surface-drop: rgba(255, 255, 255, 0.6);
   --panel-bg: rgba(255, 255, 255, 0.72);
   --panel-border: rgba(17, 17, 17, 0.08);
-
-  --text-primary: #333333;
-  --text-secondary: #666666;
   --text-muted: #8a94a0;
-  --border-color: rgba(17, 17, 17, 0.1);
   --border-strong: rgba(17, 17, 17, 0.18);
   --hover-color: rgba(52, 152, 219, 0.1);
-
-  --shadow-nav: rgba(17, 17, 17, 0.05);
-  --nav-border: rgba(255, 255, 255, 0.1);
   --shadow-card: 0 18px 50px -30px rgba(17, 17, 17, 0.35);
-  --shadow-fab: 0 4px 14px rgba(0, 0, 0, 0.22);
   --shadow-lift: 0 8px 24px rgba(52, 152, 219, 0.16);
-
-  /* 背景点阵 */
-  --dot-rgb: 0, 0, 0;
-  --dot-alpha-fine: 0.15;
-  --dot-alpha-soft: 0.1;
-  --dot-alpha-deep: 0.5;
-
-  /* 状态色（浅色主题） */
-  --footer-divider-color: rgba(17, 17, 17, 0.08);
   --danger-soft: rgba(231, 76, 60, 0.1);
   --danger-border: rgba(231, 76, 60, 0.4);
   --danger-text: #b02a1e;
@@ -63,72 +28,24 @@
   --tag-xhtml-color: #986b00;
   --tag-epub-bg: rgba(46, 204, 113, 0.16);
   --tag-epub-color: #1e8449;
-
-  /* 字体 */
-  --font-primary: 'ZCOOL KuaiLe', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-
-  /* 圆角与动效 */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-pill: 999px;
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --duration-fast: 0.2s;
-  --duration-base: 0.3s;
-  --z-nav: 1000;
-  --z-fab: 9999;
 }
 
-/* 深色主题 */
 [theme="night"] {
-  color-scheme: dark;
-  --bg-primary: #000000;
-  --bg-elevated: #111111;
-  --surface-card: rgba(17, 17, 17, 0.75);
-  --surface-subtle: rgba(255, 255, 255, 0.05);
-  --surface-nav: rgba(17, 17, 17, 0.55);
   --surface-chip: rgba(52, 152, 219, 0.14);
   --surface-chip-hover: rgba(52, 152, 219, 0.24);
-  --surface-footer: rgba(17, 17, 17, 0.8);
   --surface-input: rgba(255, 255, 255, 0.06);
   --surface-drop: rgba(255, 255, 255, 0.035);
   --panel-bg: rgba(255, 255, 255, 0.035);
   --panel-border: rgba(255, 255, 255, 0.08);
-
-  --text-primary: #ffffff;
-  --text-secondary: #a3aab5;
   --text-muted: #7c8694;
-  --border-color: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.2);
   --hover-color: rgba(52, 152, 219, 0.16);
-
-  --shadow-nav: rgba(255, 255, 255, 0.06);
-  --nav-border: rgba(255, 255, 255, 0.08);
   --shadow-card: 0 18px 50px -30px rgba(0, 0, 0, 0.8);
-
-  --dot-rgb: 255, 255, 255;
-  --dot-alpha-fine: 0.15;
-  --dot-alpha-soft: 0.1;
-  --dot-alpha-deep: 0.45;
-
-  --footer-divider-color: var(--accent);
   --danger-text: #ff9b8f;
   --ok-text: #7ee2a8;
   --tag-xhtml-color: #f5d76e;
   --tag-epub-color: #7ee2a8;
-}
-
-/* ==========================================================================
-   02. 基础重置与全局排版
-   ========================================================================== */
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
 }
 
 html {
@@ -159,60 +76,9 @@ body {
   display: none !important;
 }
 
-img {
-  max-width: 100%;
-  display: block;
-}
-
-ul {
-  list-style: none;
-}
-
-a {
-  color: inherit;
-}
-
 button,
 input {
   font-family: inherit;
-}
-
-.inline-link {
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--duration-base) ease;
-}
-
-.inline-link:hover {
-  border-bottom-color: currentColor;
-}
-
-/* ==========================================================================
-   03. 背景纹理与通用动画
-   ========================================================================== */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, rgba(var(--dot-rgb), var(--dot-alpha-deep)) 0%, transparent 100%),
-    radial-gradient(1px 1px at 70% 40%, rgba(var(--dot-rgb), var(--dot-alpha-deep)) 0%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 40% 60%, rgba(var(--dot-rgb), var(--dot-alpha-deep)) 0%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 60% 80%, rgba(var(--dot-rgb), var(--dot-alpha-deep)) 0%, transparent 100%);
-  background-size: 250px 250px, 200px 200px, 150px 150px, 300px 300px;
-  animation: starfield 60s linear infinite;
-  z-index: 0;
-}
-
-/* 让内容位于装饰点阵之上 */
-nav,
-.content,
-footer,
-.fab {
-  position: relative;
-  z-index: 1;
 }
 
 @keyframes starfield {
@@ -296,9 +162,6 @@ footer,
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ==========================================================================
-   04. 导航栏
-   ========================================================================== */
 nav {
   position: fixed;
   top: 0;
@@ -316,64 +179,12 @@ nav {
   transition: background-color var(--duration-base) var(--ease-standard);
 }
 
-nav ul {
-  display: flex;
-  justify-content: center;
-  gap: 2rem;
-}
-
-nav ul li a {
-  position: relative;
-  display: inline-block;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color var(--duration-base) var(--ease-standard),
-              transform var(--duration-base) var(--ease-standard);
-}
-
-nav ul li a::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: var(--accent);
-  border-radius: 2px;
-  transform: translateX(-50%);
-  transition: width var(--duration-base) ease;
-}
-
-nav ul li a:hover,
-nav ul li a.active {
-  color: var(--accent);
-  transform: translateY(-2px);
-}
-
-nav ul li a:hover::before,
-nav ul li a.active::before {
-  width: 80%;
-}
-
-/* ==========================================================================
-   05. 页面容器与通用卡片
-   ========================================================================== */
 .content {
   max-width: 1200px;
   margin: 0 auto;
   padding: 5.25rem 0 2rem;
 }
 
-.section {
-  padding: 2rem 1rem;
-  animation: fadeIn 0.8s ease-out forwards;
-}
-
-/* 装订工坊 / 使用说明直接铺在页面背景上，不再套卡片 */
 #studio,
 #about {
   position: relative;
@@ -408,9 +219,6 @@ nav ul li a.active::before {
   transform-origin: left;
 }
 
-/* ==========================================================================
-   06. 首页 Hero
-   ========================================================================== */
 .hero-section {
   min-height: calc(100vh - 7.25rem);
   display: flex;
@@ -539,6 +347,7 @@ nav ul li a.active::before {
 }
 
 .subtitle::before { left: -1.5rem; top: -0.5rem; }
+
 .subtitle::after { right: -1.5rem; bottom: -0.5rem; }
 
 .role-tags {
@@ -723,9 +532,6 @@ nav ul li a.active::before {
   box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.16);
 }
 
-/* ==========================================================================
-   07. 工坊布局
-   ========================================================================== */
 .studio-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr);
@@ -737,7 +543,6 @@ nav ul li a.active::before {
   min-width: 0;
 }
 
-/* ------------------------------ 面板与表单 ------------------------------ */
 .panel {
   position: relative;
   margin-bottom: 1rem;
@@ -869,6 +674,7 @@ nav ul li a.active::before {
 }
 
 .color-field input[type="color"]::-webkit-color-swatch-wrapper { padding: 3px; }
+
 .color-field input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
 
 .color-field input[type="text"],
@@ -876,7 +682,6 @@ nav ul li a.active::before {
   flex: 1;
 }
 
-/* ------------------------------ 上传区 ------------------------------ */
 .drop {
   position: relative;
   border: 1.5px dashed rgba(var(--accent-rgb), 0.35);
@@ -1290,7 +1095,6 @@ nav ul li a.active::before {
   background: var(--danger-soft);
 }
 
-/* 高级选项折叠面板 */
 .details {
   padding: 0;
   overflow: hidden;
@@ -1362,9 +1166,6 @@ nav ul li a.active::before {
   font-size: 0.7rem;
 }
 
-/* ==========================================================================
-   08. 右侧预览与操作
-   ========================================================================== */
 .stage-wrap {
   position: sticky;
   top: 92px;
@@ -1555,7 +1356,6 @@ nav ul li a.active::before {
   animation: shimmer 1.2s linear infinite;
 }
 
-/* ------------------------------ 操作区 ------------------------------ */
 .action-card {
   margin-top: 0.9rem;
   padding: 1rem 1.1rem;
@@ -1772,9 +1572,6 @@ nav ul li a.active::before {
   word-break: break-all;
 }
 
-/* ==========================================================================
-   09. 使用说明
-   ========================================================================== */
 .about-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1833,197 +1630,11 @@ nav ul li a.active::before {
   font-size: 0.74rem;
 }
 
-/* ==========================================================================
-   10. 悬浮操作按钮（FAB）
-   ========================================================================== */
-.fab {
-  --fab-size: 50px;
-  --fab-index: 0;
-  position: fixed;
-  right: 15px;
-  bottom: calc(15px + var(--fab-index) * (var(--fab-size) + 12px));
-  z-index: var(--z-fab);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--fab-size);
-  height: var(--fab-size);
-  border: none;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #ffffff;
-  cursor: pointer;
-  box-shadow: var(--shadow-fab);
-  transition: transform var(--duration-fast) ease, background-color var(--duration-fast) ease;
-}
-
-.fab:hover {
-  transform: scale(1.08);
-  background: var(--accent-hover);
-}
-
-.fab:active {
-  transform: scale(0.96);
-}
-
-.fab-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  font-size: 22px;
-  line-height: 1;
-}
-
-.back-to-top { --fab-index: 0; }
-.theme-toggle { --fab-index: 1; }
-
-/* ==========================================================================
-   11. 页脚（结构复制自 haonp.top）
-   ========================================================================== */
-footer {
-  position: relative;
-  isolation: isolate;
-  margin-top: 4rem;
-  overflow: hidden;
-}
-
-.footer-waves {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100px;
-  z-index: 0;
-  transform: translateY(-99%);
-  pointer-events: none;
-}
-
-.waves {
-  position: relative;
-  width: 100%;
-  height: 100px;
-  margin-bottom: -7px;
-}
-
-.wave-parallax {
-  animation: wave-move 15s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
-}
-
-.wave-parallax:nth-child(2) { animation-delay: -2s; animation-duration: 17s; }
-.wave-parallax:nth-child(3) { animation-delay: -4s; animation-duration: 20s; }
-
-.footer-content {
-  position: relative;
-  z-index: 1;
-  padding: 2rem 1rem;
-  background: var(--surface-footer);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.footer-divider {
-  height: 3px;
-  margin-bottom: 1.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--footer-divider-color);
-}
-
-.footer-main {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2rem;
-}
-
-.footer-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.footer-logo {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
+/* 字号与渐变等由公共 theme.css 统一控制，此处仅保留本书架的字体差异 */
 .logo-text {
   font-family: var(--font-primary);
-  font-size: 1.8rem;
-  font-weight: 700;
-  background: linear-gradient(120deg,
-    var(--text-primary) 0%,
-    var(--accent) 50%,
-    var(--color-success) 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shine 8s linear infinite;
 }
 
-.logo-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulse 2s ease-in-out infinite;
-}
-
-.footer-copyright {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-}
-
-.footer-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.footer-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: transform var(--duration-base) ease, border-color var(--duration-base) ease;
-}
-
-.footer-link:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-.footer-link i {
-  color: var(--accent);
-}
-
-.footer-link img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  transition: transform var(--duration-base) ease;
-}
-
-.footer-link:hover img {
-  transform: scale(1.1);
-}
-
-/* ==========================================================================
-   12. 轻提示
-   ========================================================================== */
 .toast {
   position: fixed;
   left: 50%;
@@ -2049,9 +1660,6 @@ footer {
   transform: translate(-50%, 0);
 }
 
-/* ==========================================================================
-   13. 可访问性与滚动条
-   ========================================================================== */
 .skip-link {
   position: fixed;
   top: -100px;
@@ -2065,40 +1673,17 @@ footer {
   transition: top var(--duration-fast) ease;
 }
 
-.skip-link:focus {
-  top: 1rem;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: rgba(var(--accent-rgb), 0.35);
-  border-radius: 5px;
-  transition: background-color var(--duration-base) ease;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--accent-rgb), 0.6);
-}
 
-/* ==========================================================================
-   14. 响应式适配
-   ========================================================================== */
 @media (max-width: 1120px) {
-  .studio-layout {
+.studio-layout {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
-
-  .stage-wrap {
+.stage-wrap {
     position: static;
   }
-
-  .stage-card,
+.stage-card,
   .action-card {
     max-width: 560px;
     margin-left: auto;
@@ -2107,198 +1692,145 @@ footer {
 }
 
 @media (max-width: 900px) {
-  .about-grid {
+.about-grid {
     grid-template-columns: 1fr;
   }
-
-  .content {
+.content {
     max-width: 100%;
   }
 }
 
 @media (max-width: 768px) {
-  nav {
+nav {
     padding: 0.75rem 0.75rem;
   }
-
-  nav ul {
-    gap: 0.75rem;
-  }
-
-  nav ul li a {
+nav ul li a {
     padding: 0.42rem 0.7rem;
     font-size: 0.88rem;
   }
-
-  .content {
+.content {
     padding: 4.4rem 0 1rem;
   }
-
-  .section {
+.section {
     padding: 1.25rem 0.8rem;
   }
-
-  .section > h2 {
+.section > h2 {
     margin-bottom: 1.35rem;
   }
-
-  .hero-section {
+.hero-section {
     min-height: auto;
     padding: 2.5rem 0.4rem 2.5rem;
   }
-
-  .hero-content {
+.hero-content {
     gap: 0.85rem;
   }
-
-  .subtitle::before,
+.subtitle::before,
   .subtitle::after {
     display: none;
   }
-
-  .role-tags {
+.role-tags {
     gap: 0.55rem;
   }
-
-  .role-tag {
+.role-tag {
     font-size: 0.8rem;
     padding: 0.4rem 0.8rem;
   }
-
-  .footer-main {
-    flex-direction: column;
-    text-align: center;
-    gap: 1.5rem;
-  }
-
-  .footer-info {
-    align-items: center;
-  }
-
-  .footer-links {
-    justify-content: center;
-  }
-
-  .footer-waves,
+.footer-waves,
   .waves {
     height: 70px;
   }
 }
 
 @media (max-width: 720px) {
-  .panel {
+.panel {
     padding: 1rem 1rem 1.1rem;
   }
-
-  .panel-head {
+.panel-head {
     flex-wrap: wrap;
     gap: 0.35rem 0.6rem;
   }
-
-  .panel-head .hint {
+.panel-head .hint {
     flex: 1 0 100%;
     margin-left: 0;
     white-space: normal;
   }
-
-  .details summary {
+.details summary {
     padding: 0.85rem 1rem;
   }
-
-  .details .grid {
+.details .grid {
     padding: 0.2rem 1rem 1.1rem;
   }
-
-  .grid.two {
+.grid.two {
     grid-template-columns: 1fr;
     gap: 0.8rem;
   }
-
-  .drop-row {
+.drop-row {
     grid-template-columns: 1fr;
   }
-
-  .preview-area {
+.preview-area {
     gap: 1rem;
   }
-
-  .phone {
+.phone {
     width: 190px;
   }
-
-  .news-cover {
+.news-cover {
     width: 84px;
   }
-
-  .drop-preview img {
+.drop-preview img {
     width: 52px;
     height: 78px;
   }
 }
 
 @media (max-width: 520px) {
-  nav {
+nav {
     padding: 0.65rem 0.5rem;
   }
-
-  nav ul {
+nav ul {
     gap: 0.25rem;
   }
-
-  nav ul li a {
+nav ul li a {
     padding: 0.35rem 0.55rem;
     font-size: 0.82rem;
     letter-spacing: 0;
   }
-
-  .content {
+.content {
     padding-top: 4rem;
   }
-
-  .hero-title {
+.hero-title {
     gap: 0.55rem;
   }
-
-  .hero-links {
+.hero-links {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
     max-width: 300px;
   }
-
-  .hero-link {
+.hero-link {
     justify-content: center;
   }
-
-  .base-pill {
+.base-pill {
     justify-content: center;
   }
-
-  .summary-hint {
+.summary-hint {
     display: none;
   }
-
-  .phone {
+.phone {
     width: 168px;
   }
-
-  .result {
+.result {
     align-items: flex-start;
   }
-
-  .download-btn {
+.download-btn {
     width: 100%;
   }
-
-  .about-item {
+.about-item {
     padding: 0.9rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-
-  *,
+*,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
