@@ -12,6 +12,9 @@
  *   act=cydia_list  Cydia 已保存 SHSH 列表
  *   act=cydia_dl    Cydia 列表对应版本的 SHSH 文件下载（爱思 / TSS Saver 回源）
  *   act=tss_check   TSS Saver 存档目录检测
+ *
+ * 对外动作（POST）：
+ *   act=shsh_upload 将上传的 SHSH 文件与设备信息转发到爱思服务器
  */
 
 declare(strict_types=1);
@@ -25,6 +28,8 @@ header('X-Content-Type-Options: nosniff');
 
 const I4_KEY      = '2015aisi1234sj7890smartflashi4pc';
 const I4_BASE     = 'https://i4tool2.i4.cn/';
+const I4_APP_VER  = '9.06.009';
+const UPLOAD_MAX  = 25 * 1024 * 1024;
 const CYDIA_CHECK = 'https://cydia.saurik.com/tss@home/api/check/';
 const TSS_BASE    = 'https://stor.tsssaver.1conan.com/shsh/';
 const USER_AGENT  = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
@@ -72,6 +77,39 @@ function http_get(string $url, int $timeout = 25): array
     curl_close($ch);
 
     return ['body' => is_string($body) ? $body : '', 'code' => $code, 'error' => $err];
+}
+
+/**
+ * 以二进制请求体 POST 固定上游（用于上传 SHSH 文件）。
+ *
+ * @return array{body:string,code:int,error:string}
+ */
+function http_post_binary(string $url, string $body, int $timeout = 60): array
+{
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_MAXREDIRS      => 2,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT        => $timeout,
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $body,
+        CURLOPT_USERAGENT      => USER_AGENT,
+        CURLOPT_HTTPHEADER     => [
+            'Content-Type: application/octet-stream',
+            'Accept: */*',
+            'Accept-Language: zh-CN,zh;q=0.9',
+        ],
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ]);
+    $res  = curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $err  = curl_error($ch);
+    curl_close($ch);
+
+    return ['body' => is_string($res) ? $res : '', 'code' => $code, 'error' => $err];
 }
 
 /* ---------------------------------------------------------------------------
@@ -352,6 +390,115 @@ function action_i4_shsh(): void
 }
 
 /* ---------------------------------------------------------------------------
+ * 动作：SHSH 上传（转发到爱思服务器）
+ * ------------------------------------------------------------------------- */
+
+function action_shsh_upload(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        fail('请使用 POST 上传 SHSH 文件', 405);
+    }
+
+    $file = $_FILES['shsh'] ?? null;
+    if (!is_array($file) || !isset($file['error'])) {
+        fail('未收到 SHSH 文件');
+    }
+    $errCode = (int) $file['error'];
+    if ($errCode !== UPLOAD_ERR_OK) {
+        $msg = $errCode === UPLOAD_ERR_INI_SIZE || $errCode === UPLOAD_ERR_FORM_SIZE
+            ? 'SHSH 文件超过服务器允许的大小'
+            : 'SHSH 文件上传失败（错误码 ' . $errCode . '）';
+        fail($msg, 413);
+    }
+    $size = (int) ($file['size'] ?? 0);
+    if ($size <= 0) {
+        fail('SHSH 文件为空');
+    }
+    if ($size > UPLOAD_MAX) {
+        fail('SHSH 文件过大（上限 25 MB）', 413);
+    }
+    $tmp = (string) ($file['tmp_name'] ?? '');
+    if ($tmp === '' || !is_uploaded_file($tmp)) {
+        fail('SHSH 文件上传无效');
+    }
+    $body = file_get_contents($tmp);
+    if (!is_string($body) || $body === '') {
+        fail('读取 SHSH 文件失败');
+    }
+
+    $ecid = parse_ecid((string) ($_POST['ecid'] ?? ''));
+    if ($ecid === null) {
+        fail('ECID 格式不正确，请输入十进制数字或十六进制字符');
+    }
+    $intEcid = ecid_to_int($ecid);
+    if ($intEcid === null) {
+        fail('ECID 超出 64 位范围，无法上传');
+    }
+
+    $model = trim((string) ($_POST['model'] ?? ''));
+    if (!preg_match('/^[A-Za-z]{3,10}\d+,\d{1,2}$/', $model)) {
+        fail('设备型号不正确，例如 iPhone8,2');
+    }
+
+    $version = trim((string) ($_POST['ios'] ?? ''));
+    if (!preg_match('/^\d{1,2}(\.\d{1,2}){1,2}$/', $version)) {
+        fail('iOS 版本格式不正确，例如 9.2 或 12.2');
+    }
+    $build = strtoupper(trim((string) ($_POST['build'] ?? '')));
+    if (!preg_match('/^[0-9A-Za-z]{3,16}$/', $build)) {
+        fail('Build 格式不正确，例如 13C75');
+    }
+
+    $iosLabel = $version . '(' . $build . ')';
+    $payload  = [
+        'ecid'       => $intEcid,
+        'model'      => $model,
+        'ios'        => $iosLabel,
+        'build'      => $build,
+        'appversion' => I4_APP_VER,
+    ];
+
+    $res  = http_post_binary(i4_build_url('uploadSHSH.xhtml', i4_encrypt_param($payload)), $body, 60);
+    if ($res['code'] !== 200 || $res['body'] === '') {
+        fail('爱思服务器无响应，请稍后重试', 502);
+    }
+    $json = json_decode($res['body'], true);
+    if (!is_array($json)) {
+        fail('爱思服务器返回异常', 502);
+    }
+    if (empty($json['success'])) {
+        $msg = isset($json['message']) ? trim((string) $json['message']) : '';
+        fail('爱思服务器拒绝上传' . ($msg !== '' ? '（' . $msg . '）' : ''), 502);
+    }
+
+    // 上传后回查列表，确认该版本已能被爱思查询到
+    $verified = false;
+    $list = i4_call('requestBackupSHSHList.xhtml', [
+        'ecid'  => $intEcid,
+        'model' => $model,
+        'time'  => (int) round(microtime(true) * 1000),
+    ], 20);
+    if ($list && isset($list['list']) && is_array($list['list'])) {
+        $target = preg_replace('/\s+/', '', $iosLabel);
+        foreach ($list['list'] as $row) {
+            if (isset($row['ios']) && preg_replace('/\s+/', '', (string) $row['ios']) === $target) {
+                $verified = true;
+                break;
+            }
+        }
+    }
+
+    respond([
+        'success'  => true,
+        'verified' => $verified,
+        'ecid'     => $ecid,
+        'model'    => $model,
+        'ios'      => $iosLabel,
+        'message'  => $verified ? 'SHSH 上传成功' : '已提交到爱思服务器，但列表中暂未查到该版本',
+    ]);
+}
+
+/* ---------------------------------------------------------------------------
  * 动作：Cydia
  * ------------------------------------------------------------------------- */
 
@@ -522,6 +669,10 @@ switch ($action) {
 
     case 'i4_shsh':
         action_i4_shsh();
+        // no break
+
+    case 'shsh_upload':
+        action_shsh_upload();
         // no break
 
     case 'cydia_list':

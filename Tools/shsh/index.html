@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>SHSH 查询修补工具 · 爱思 / Cydia / TSS Saver</title>
-  <meta name="description" content="一站式苹果 SHSH 查询工具：聚合爱思 SHSH2 查询、Cydia SHSH 查询、TSS Saver 存档地址生成与 ECID 进制转换。">
-  <meta name="keywords" content="SHSH, SHSH2, ECID, 爱思查询, Cydia SHSH, TSS Saver, iOS 降级, generator">
+  <title>SHSH 查询上传修补工具 · 爱思 / Cydia / TSS Saver</title>
+  <meta name="description" content="一站式苹果 SHSH 工具：聚合爱思 SHSH2 查询、Cydia SHSH 查询、TSS Saver 存档地址生成与 ECID 进制转换，并支持 SHSH 上传到爱思与 SHSH 修补。">
+  <meta name="keywords" content="SHSH, SHSH2, ECID, 爱思查询, 上传, SHSH上传, SHSH上传爱思, 修补, SHSH修补, Cydia SHSH, TSS Saver, iOS 降级, generator">
   <meta name="author" content="Hao">
   <meta name="apple-mobile-web-app-title" content="SHSH">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,6 +43,7 @@
   <nav aria-label="主导航">
     <ul>
       <li><a href="#tools" class="active" aria-current="page">查询工具</a></li>
+      <li><a href="#upload">SHSH上传</a></li>
       <li><a href="#patch">SHSH修补</a></li>
       <li><a href="#guide">使用说明</a></li>
     </ul>
@@ -87,7 +88,7 @@
                 <div class="form-grid">
                   <div class="form-field">
                     <label for="i4Ecid">ECID（十进制或十六进制）</label>
-                    <input type="text" id="i4Ecid" name="ecid" placeholder="例如 E6CD8208A402E 或 4060325188616238" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                    <input type="text" id="i4Ecid" name="ecid" placeholder="如 E6CD8208A402E 或 4060325188616238" autocomplete="off" autocapitalize="characters" spellcheck="false">
                   </div>
                   <div class="form-field">
                     <label for="i4Model">设备型号</label>
@@ -212,7 +213,7 @@
               <form class="tool-form" id="cydiaForm" novalidate>
                 <div class="form-field">
                   <label for="cydiaEcid">ECID（十进制或十六进制）</label>
-                  <input type="text" id="cydiaEcid" name="ecid" placeholder="输入 ECID，例如 999999999999" autocomplete="off" spellcheck="false">
+                  <input type="text" id="cydiaEcid" name="ecid" placeholder="输入 ECID，如 999999999999" autocomplete="off" spellcheck="false">
                 </div>
                 <div class="form-actions">
                   <button type="submit" class="btn-primary" id="cydiaSubmit">
@@ -236,7 +237,7 @@
               <form class="tool-form" id="tssForm" novalidate>
                 <div class="form-field">
                   <label for="tssEcid">ECID（十进制或十六进制）</label>
-                  <input type="text" id="tssEcid" name="ecid" placeholder="输入 ECID，例如 4060325188616238" autocomplete="off" spellcheck="false">
+                  <input type="text" id="tssEcid" name="ecid" placeholder="输入ECID，如 4060325188616238" autocomplete="off" spellcheck="false">
                 </div>
                 <div class="form-actions">
                   <button type="submit" class="btn-primary" id="tssSubmit">
@@ -292,6 +293,65 @@
 
 
     <!-- ====================================================================
+         SHSH 上传（上传到爱思服务器）
+         ==================================================================== -->
+    <section id="upload" class="section" aria-labelledby="upload-title">
+      <div class="card">
+        <h2 id="upload-title">SHSH上传</h2>
+
+        <div class="tool-shell">
+          <form class="tool-form" id="uploadForm" novalidate>
+            <div class="form-field">
+              <label for="uploadFile">SHSH 文件（.shsh / .shsh2 / .plist）</label>
+              <input type="file" id="uploadFile" class="patch-file-input" accept=".shsh,.shsh2,.plist">
+              <label for="uploadFile" id="uploadArea" class="patch-upload-area">
+                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                <span id="uploadFileName">点击选择或拖拽 SHSH 文件</span>
+              </label>
+            </div>
+
+            <div class="form-grid upload-grid">
+              <div class="form-field">
+                <label for="uploadEcid">设备 ECID</label>
+                <input type="text" id="uploadEcid" name="ecid" placeholder="选择后自动识别" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="form-field">
+                <label for="uploadModel">设备型号</label>
+                <input type="text" id="uploadModel" name="model" list="uploadModelList" placeholder="选择后自动识别，如 iPhone8,2" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                <datalist id="uploadModelList"></datalist>
+              </div>
+              <div class="form-field">
+                <label for="uploadIos">iOS 版本</label>
+                <input type="text" id="uploadIos" name="ios" placeholder="如 9.3.5" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="form-field">
+                <label for="uploadBuild">Build 编译号</label>
+                <input type="text" id="uploadBuild" name="build" placeholder="如 13G36" autocomplete="off" autocapitalize="characters" spellcheck="false">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="uploadSubmit" disabled>
+                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span>上传到爱思</span>
+              </button>
+              <button type="button" class="btn-ghost" id="uploadReset">
+                <i class="fa-solid fa-eraser" aria-hidden="true"></i><span>清空</span>
+              </button>
+              <span class="form-hint">文件与设备信息会经本站网关提交到爱思服务器保存；请先核对自动识别的信息</span>
+            </div>
+          </form>
+
+          <details class="upload-detail" id="uploadDetailWrap" hidden>
+            <summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>解析详情</span></summary>
+            <div class="upload-detail-body" id="uploadDetail"></div>
+          </details>
+
+          <div class="tool-result" id="uploadResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
          SHSH 修补（jjr.one）
          ==================================================================== -->
     <section id="patch" class="section" aria-labelledby="patch-title">
@@ -303,7 +363,7 @@
             <div class="form-grid">
               <div class="form-field">
                 <label for="patchEcid">设备 ECID（十六进制）</label>
-                <input type="text" id="patchEcid" name="ecid" placeholder="例如：E6CD8208A402E（可带 0x）" autocomplete="off" spellcheck="false">
+                <input type="text" id="patchEcid" name="ecid" placeholder="如：E6CD8208A402E（可带 0x）" autocomplete="off" spellcheck="false">
               </div>
               <div class="form-field">
                 <label for="patchModel">设备型号</label>
@@ -445,7 +505,7 @@
             <i class="fa-solid fa-database" aria-hidden="true"></i>
             <div class="award-content">
               <h4>数据从哪里来</h4>
-              <p>爱思 SHSH2 列表来自爱思服务器，Cydia 列表来自 Saurik TSS 服务，TSS Saver 存档来自 stor.tsssaver.1conan.com；SHSH 修补所需 BUID 清单爬取自 jjr.one。查询结果均以对应服务端的记录为准，本页只做聚合展示。</p>
+              <p>爱思 SHSH2 列表与上传接口来自爱思服务器，Cydia 列表来自 Saurik TSS 服务，TSS Saver 存档来自 stor.tsssaver.1conan.com；SHSH 修补所需 BUID 清单爬取自 jjr.one。查询结果均以对应服务端的记录为准，本页只做聚合展示。</p>
             </div>
           </article>
 
@@ -454,6 +514,14 @@
             <div class="award-content">
               <h4>注意事项</h4>
               <p>SHSH 与设备 ECID、型号严格绑定，不可跨设备使用；A6 及以下（32 位）设备的 SHSH 需自行修复后再使用，可用下方「SHSH修补」补全 BUID；下载功能仅为试验性功能，请以爱思 / Cydia / TSS Saver 官方结果为准。</p>
+            </div>
+          </article>
+
+          <article class="award-item">
+            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+            <div class="award-content">
+              <h4>如何上传 SHSH</h4>
+              <p>在「SHSH上传」卡片中选择 SHSH 文件，页面会尝试自动识别 ECID、型号、iOS 版本与 Build，请核对或手动补全；确认无误后点击「上传到爱思」。文件经本站网关提交到爱思服务器保存，上传完成后可在「查询工具」的爱思 SHSH2 中按 ECID 查询该版本。</p>
             </div>
           </article>
 
@@ -469,7 +537,7 @@
             <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
             <div class="award-content">
               <h4>隐私与来源</h4>
-              <p>查询请求仅由本站网关转发至对应服务，不记录、不保存你的 ECID 与查询结果；SHSH 修补完全在浏览器本地完成，上传的文件不会离开本机。功能逻辑参考 repo.agricu.cn 的三个 SHSH 查询页与 jjr.one 的 SHSH 在线修补页。</p>
+              <p>查询请求仅由本站网关转发至对应服务，不记录、不保存你的 ECID 与查询结果；SHSH 修补完全在浏览器本地完成，文件不会离开本机。SHSH 上传会在你点击按钮后把文件与设备信息提交至爱思服务器，页面解析 SHSH 的过程仍在本地完成。功能逻辑参考三个 SHSH 查询页以及 jjr.one 的 SHSH 在线修补与上传页面。</p>
             </div>
           </article>
         </div>

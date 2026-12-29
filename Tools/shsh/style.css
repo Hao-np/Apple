@@ -1054,3 +1054,160 @@
     font-size: 0.88rem;
   }
 }
+
+/* ==========================================================================
+   SHSH 上传
+   ========================================================================== */
+.upload-grid {
+  margin-top: 1rem;
+}
+
+.form-field label.patch-upload-area.is-dragover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.08);
+}
+
+.upload-detail {
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.upload-detail > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.upload-detail > summary::-webkit-details-marker {
+  display: none;
+}
+
+.upload-detail > summary i {
+  color: var(--accent);
+}
+
+.upload-detail > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--duration-fast) ease;
+}
+
+.upload-detail[open] > summary {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.upload-detail[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.upload-detail-body {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.upload-info-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.upload-info-table th,
+.upload-info-table td {
+  padding: 0.42rem 0.3rem;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  vertical-align: top;
+}
+
+.upload-info-table tr:last-child th,
+.upload-info-table tr:last-child td {
+  border-bottom: none;
+}
+
+.upload-info-table th {
+  width: 7rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.upload-info-table td {
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.upload-info-table code {
+  padding: 0.06em 0.35em;
+  border-radius: 4px;
+  background: rgba(var(--accent-rgb), 0.1);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.upload-detail-section {
+  margin-top: 1rem;
+}
+
+.upload-detail-section h4 {
+  margin: 0 0 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.upload-comp-row {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.32rem 0.1rem;
+  border-bottom: 1px dashed var(--border-color);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.upload-comp-row:last-child {
+  border-bottom: none;
+}
+
+.upload-comp-row .cn {
+  flex: none;
+  min-width: 3.2rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.upload-comp-row .ch {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+
+.upload-comp-row.single .ch {
+  color: var(--text-primary);
+}
+
+@media (max-width: 480px) {
+  .upload-info-table th {
+    width: 5.2rem;
+  }
+
+  .upload-comp-row {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+}

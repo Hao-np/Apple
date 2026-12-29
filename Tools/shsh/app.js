@@ -4,13 +4,17 @@
  * -----------------------------------------------------------------------------
  * 模块：
  *   1. 通用工具（提示、剪贴板、下载、按钮状态）
- *   2. 网关自检 + 标签页切换
- *   3. 爱思 SHSH2 查询（列表 / generator / 单文件下载 / 批量 ZIP）
- *   4. Cydia SHSH 查询（列表 / 下载）
- *   5. TSS Saver 查询（存档地址 / 打开 / 复制 / 下载 ZIP）
- *   6. SHSH 修补（本地 BUID 清单）
- *   7. ECID 进制转换（Hex ↔ Dec）
- *   8. 页面交互（导航高亮、页脚计时器、悬浮按钮与主题）
+ *   2. ECID 解析与进制换算
+ *   3. 接口请求与网关自检
+ *   4. 标签页切换
+ *   5. 爱思 SHSH2 查询（列表 / generator / 单文件下载 / 批量 ZIP）
+ *   6. SHSH 上传（解析 SHSH 并上传到爱思）
+ *   7. Cydia SHSH 查询（列表 / 下载）
+ *   8. TSS Saver 查询（存档地址 / 打开 / 复制 / 下载 ZIP）
+ *   9. SHSH 修补（本地 BUID 清单）
+ *   10. ECID 进制转换（Hex ↔ Dec）
+ *   11. 页面交互（导航高亮、页脚计时器）
+ *   12. 初始化
  * ========================================================================== */
 (() => {
   'use strict';
@@ -245,7 +249,7 @@
       box.hidden = false;
       box.innerHTML = `<div class="notice error" style="margin-bottom:0">
         <i class="fa-solid fa-triangle-exclamation"></i>
-        <div><strong>接口网关不可用</strong>：未检测到 <code>api.php</code> 的正常响应。爱思 / Cydia 查询与存档检测需要把 <code>api.php</code> 与 <code>index.html</code> 放在同一目录并启用 PHP；SHSH 修补、TSS 存档地址生成与 ECID 转换不受影响，可直接使用。</div>
+        <div><strong>接口网关不可用</strong>：未检测到 <code>api.php</code> 的正常响应。爱思 / Cydia 查询、SHSH 上传与存档检测需要把 <code>api.php</code> 与 <code>index.html</code> 放在同一目录并启用 PHP；SHSH 修补、TSS 存档地址生成与 ECID 转换不受影响，可直接使用。</div>
       </div>`;
     }
   }
@@ -750,7 +754,781 @@
   }
 
   /* ==========================================================================
-   * 6. Cydia SHSH 查询
+   * 6. SHSH 上传（解析 SHSH 设备信息并上传到爱思服务器）
+   * --------------------------------------------------------------------------
+   * 设备表 SHSH_DEVICES 与 SHSH 解析逻辑来自 jjr.one/i4tool/shsh 页面的
+   * devices.js / shsh.js，已合并改写；上传由 api.php?act=shsh_upload 转发。
+   * ======================================================================== */
+
+  const SHSH_DEVICES = [
+	["iPhone1,1","m68ap","0x00","0x8900","iPhone 2G","S5L8900"],
+	["iPhone1,2","n82ap","0x04","0x8900","iPhone 3G","S5L8900"],
+	["iPhone2,1","n88ap","0x00","0x8920","iPhone 3Gs","A4"],
+	["iPhone3,1","n90ap","0x00","0x8930","iPhone 4 (GSM)","A4"],
+	["iPhone3,2","n90bap","0x04","0x8930","iPhone 4 (GSM) R2 2012","A4"],
+	["iPhone3,3","n92ap","0x06","0x8930","iPhone 4 (CDMA)","A4"],
+	["iPhone4,1","n94ap","0x08","0x8940","iPhone 4s","A5"],
+	["iPhone5,1","n41ap","0x00","0x8950","iPhone 5 (GSM)","A6"],
+	["iPhone5,2","n42ap","0x02","0x8950","iPhone 5 (Global)","A6"],
+	["iPhone5,3","n48ap","0x0a","0x8950","iPhone 5c (GSM)","A6"],
+	["iPhone5,4","n49ap","0x0e","0x8950","iPhone 5c (Global)","A6"],
+	["iPhone6,1","n51ap","0x00","0x8960","iPhone 5s (GSM)","A7"],
+	["iPhone6,2","n53ap","0x02","0x8960","iPhone 5s (Global)","A7"],
+	["iPhone7,1","n56ap","0x04","0x7000","iPhone 6 Plus","A8"],
+	["iPhone7,2","n61ap","0x06","0x7000","iPhone 6","A8"],
+	["iPhone8,1","n71ap","0x04","0x8000","iPhone 6s","A9"],
+	["iPhone8,1","n71map","0x04","0x8003","iPhone 6s","A9"],
+	["iPhone8,2","n66ap","0x06","0x8000","iPhone 6s Plus","A9"],
+	["iPhone8,2","n66map","0x06","0x8003","iPhone 6s Plus","A9"],
+	["iPhone8,4","n69ap","0x02","0x8003","iPhone SE (1st gen)","A9"],
+	["iPhone8,4","n69uap","0x02","0x8000","iPhone SE (1st gen)","A9"],
+	["iPhone9,1","d10ap","0x08","0x8010","iPhone 7 (Global)","A10"],
+	["iPhone9,2","d11ap","0x0a","0x8010","iPhone 7 Plus (Global)","A10"],
+	["iPhone9,3","d101ap","0x0c","0x8010","iPhone 7 (GSM)","A10"],
+	["iPhone9,4","d111ap","0x0e","0x8010","iPhone 7 Plus (GSM)","A10"],
+	["iPhone10,1","d20ap","0x02","0x8015","iPhone 8 (Global)","A11"],
+	["iPhone10,2","d21ap","0x04","0x8015","iPhone 8 Plus (Global)","A11"],
+	["iPhone10,3","d22ap","0x06","0x8015","iPhone X (Global)","A11"],
+	["iPhone10,4","d201ap","0x0a","0x8015","iPhone 8 (GSM)","A11"],
+	["iPhone10,5","d211ap","0x0c","0x8015","iPhone 8 Plus (GSM)","A11"],
+	["iPhone10,6","d221ap","0x0e","0x8015","iPhone X (GSM)","A11"],
+	["iPhone11,2","d321ap","0x0e","0x8020","iPhone XS","A12"],
+	["iPhone11,4","d331ap","0x0a","0x8020","iPhone XS Max (China)","A12"],
+	["iPhone11,6","d331pap","0x1a","0x8020","iPhone XS Max","A12"],
+	["iPhone11,8","n841ap","0x0c","0x8020","iPhone XR","A12"],
+	["iPhone12,1","n104ap","0x04","0x8030","iPhone 11","A13"],
+	["iPhone12,3","d421ap","0x06","0x8030","iPhone 11 Pro","A13"],
+	["iPhone12,5","d431ap","0x02","0x8030","iPhone 11 Pro Max","A13"],
+	["iPhone12,8","d79ap","0x10","0x8030","iPhone SE (2nd gen)","A13"],
+	["iPhone13,1","d52gap","0x0A","0x8101","iPhone 12 mini","A14"],
+	["iPhone13,2","d53gap","0x0C","0x8101","iPhone 12","A14"],
+	["iPhone13,3","d53pap","0x0E","0x8101","iPhone 12 Pro","A14"],
+	["iPhone13,4","d54pap","0x08","0x8101","iPhone 12 Pro Max","A14"],
+	["iPhone14,2","d63ap","0x0C","0x8110","iPhone 13 Pro","A15"],
+	["iPhone14,3","d64ap","0x0E","0x8110","iPhone 13 Pro Max","A15"],
+	["iPhone14,4","d16ap","0x08","0x8110","iPhone 13 mini","A15"],
+	["iPhone14,5","d17ap","0x0A","0x8110","iPhone 13","A15"],
+	["iPhone14,6","d49ap","0x10","0x8110","iPhone SE (3rd gen)","A15"],
+	["iPhone14,7","d27ap","0x18","0x8110","iPhone 14","A15"],
+	["iPhone14,8","d28ap","0x1A","0x8110","iPhone 14 Plus","A15"],
+	["iPhone15,2","d73ap","0x0C","0x8120","iPhone 14 Pro","A16"],
+	["iPhone15,3","d74ap","0x0E","0x8120","iPhone 14 Pro Max","A16"],
+	["iPhone15,4","d37ap","0x08","0x8120","iPhone 15","A16"],
+	["iPhone15,5","d38ap","0x0A","0x8120","iPhone 15 Plus","A16"],
+	["iPhone16,1","d83ap","0x04","0x8130","iPhone 15 Pro","A17 Pro"],
+	["iPhone16,2","d84ap","0x06","0x8130","iPhone 15 Pro Max","A17 Pro"],
+	["iPhone17,1","d93ap","0x0C","0x8140","iPhone 16 Pro","A18"],
+	["iPhone17,2","d94ap","0x0E","0x8140","iPhone 16 Pro Max","A18"],
+	["iPhone17,3","d47ap","0x08","0x8140","iPhone 16","A18"],
+	["iPhone17,4","d48ap","0x0A","0x8140","iPhone 16 Plus","A18"],
+	["iPhone17,5","v59ap","0x04","0x8140","iPhone 16e","A18"],
+	["iPhone18,1","v53ap","0x0C","0x8150","iPhone 17 Pro","A19"],
+	["iPhone18,2","v54ap","0x0E","0x8150","iPhone 17 Pro Max","A19"],
+	["iPhone18,3","v57ap","0x08","0x8150","iPhone 17","A19"],
+	["iPhone18,4","d23ap","0x0A","0x8150","iPhone Air","A19"],
+	["iPhone18,5","v159ap","0x16","0x8150","iPhone 17e","A19"],
+	["iPod1,1","n45ap","0x02","0x8900","iPod Touch (1st gen)","S5L8900"],
+	["iPod2,1","n72ap","0x00","0x8720","iPod Touch (2nd gen)","S5L8720"],
+	["iPod3,1","n18ap","0x02","0x8922","iPod Touch (3rd gen)","S5L8922"],
+	["iPod4,1","n81ap","0x08","0x8930","iPod Touch (4th gen)","A4"],
+	["iPod5,1","n78ap","0x00","0x8942","iPod Touch (5th gen)","A5"],
+	["iPod7,1","n102ap","0x10","0x7000","iPod Touch (6th gen)","A8"],
+	["iPod9,1","n112ap","0x16","0x8010","iPod Touch (7th gen)","A10"],
+	["iPad1,1","k48ap","0x02","0x8930","iPad","A4"],
+	["iPad2,1","k93ap","0x04","0x8940","iPad 2 (WiFi)","A5"],
+	["iPad2,2","k94ap","0x06","0x8940","iPad 2 (GSM)","A5"],
+	["iPad2,3","k95ap","0x02","0x8940","iPad 2 (CDMA)","A5"],
+	["iPad2,4","k93aap","0x06","0x8942","iPad 2 (WiFi) R2 2012","A5"],
+	["iPad2,5","p105ap","0x0a","0x8942","iPad mini (WiFi)","A5"],
+	["iPad2,6","p106ap","0x0c","0x8942","iPad mini (GSM)","A5"],
+	["iPad2,7","p107ap","0x0e","0x8942","iPad mini (Global)","A5"],
+	["iPad3,1","j1ap","0x00","0x8945","iPad (3rd gen, WiFi)","A5X"],
+	["iPad3,2","j2ap","0x02","0x8945","iPad (3rd gen, CDMA)","A5X"],
+	["iPad3,3","j2aap","0x04","0x8945","iPad (3rd gen, GSM)","A5X"],
+	["iPad3,4","p101ap","0x00","0x8955","iPad (4th gen, WiFi)","A6X"],
+	["iPad3,5","p102ap","0x02","0x8955","iPad (4th gen, GSM)","A6X"],
+	["iPad3,6","p103ap","0x04","0x8955","iPad (4th gen, Global)","A6X"],
+	["iPad4,1","j71ap","0x10","0x8960","iPad Air (WiFi)","A7"],
+	["iPad4,2","j72ap","0x12","0x8960","iPad Air (Cellular)","A7"],
+	["iPad4,3","j73ap","0x14","0x8960","iPad Air (China)","A7"],
+	["iPad4,4","j85ap","0x0a","0x8960","iPad mini 2 (WiFi)","A7"],
+	["iPad4,5","j86ap","0x0c","0x8960","iPad mini 2 (Cellular)","A7"],
+	["iPad4,6","j87ap","0x0e","0x8960","iPad mini 2 (China)","A7"],
+	["iPad4,7","j85map","0x32","0x8960","iPad mini 3 (WiFi)","A7"],
+	["iPad4,8","j86map","0x34","0x8960","iPad mini 3 (Cellular)","A7"],
+	["iPad4,9","j87map","0x36","0x8960","iPad mini 3 (China)","A7"],
+	["iPad5,1","j96ap","0x08","0x7000","iPad mini 4 (WiFi)","A8"],
+	["iPad5,2","j97ap","0x0A","0x7000","iPad mini 4 (Cellular)","A8"],
+	["iPad5,3","j81ap","0x06","0x7001","iPad Air 2 (WiFi)","A8X"],
+	["iPad5,4","j82ap","0x02","0x7001","iPad Air 2 (Cellular)","A8X"],
+	["iPad6,3","j127ap","0x08","0x8001","iPad Pro 9.7-inch (WiFi)","A9X"],
+	["iPad6,4","j128ap","0x0a","0x8001","iPad Pro 9.7-inch (Cellular)","A9X"],
+	["iPad6,7","j98aap","0x10","0x8001","iPad Pro 12.9-inch (1st gen, WiFi)","A9X"],
+	["iPad6,8","j99aap","0x12","0x8001","iPad Pro 12.9-inch (1st gen, Cellular)","A9X"],
+	["iPad6,11","j71sap","0x10","0x8000","iPad (5th gen, WiFi)","A9"],
+	["iPad6,11","j71tap","0x10","0x8003","iPad (5th gen, WiFi)","A9"],
+	["iPad6,12","j72sap","0x12","0x8000","iPad (5th gen, Cellular)","A9"],
+	["iPad6,12","j72tap","0x12","0x8003","iPad (5th gen, Cellular)","A9"],
+	["iPad7,1","j120ap","0x0C","0x8011","iPad Pro 12.9-inch (2nd gen, WiFi)","A10X"],
+	["iPad7,2","j121ap","0x0E","0x8011","iPad Pro 12.9-inch (2nd gen, Cellular)","A10X"],
+	["iPad7,3","j207ap","0x04","0x8011","iPad Pro 10.5-inch (WiFi)","A10X"],
+	["iPad7,4","j208ap","0x06","0x8011","iPad Pro 10.5-inch (Cellular)","A10X"],
+	["iPad7,5","j71bap","0x18","0x8010","iPad (6th gen, WiFi)","A10"],
+	["iPad7,6","j72bap","0x1A","0x8010","iPad (6th gen, Cellular)","A10"],
+	["iPad7,11","j171ap","0x1C","0x8010","iPad (7th gen, WiFi)","A10"],
+	["iPad7,12","j172ap","0x1E","0x8010","iPad (7th gen, Cellular)","A10"],
+	["iPad8,1","j317ap","0x0C","0x8027","iPad Pro 11-inch (1st gen, WiFi)","A12X/A12Z"],
+	["iPad8,2","j317xap","0x1C","0x8027","iPad Pro 11-inch (1st gen, WiFi, 1TB)","A12X/A12Z"],
+	["iPad8,3","j318ap","0x0E","0x8027","iPad Pro 11-inch (1st gen, Cellular)","A12X/A12Z"],
+	["iPad8,4","j318xap","0x1E","0x8027","iPad Pro 11-inch (1st gen, Cellular, 1TB)","A12X/A12Z"],
+	["iPad8,5","j320ap","0x08","0x8027","iPad Pro 12.9-inch (3rd gen, WiFi)","A12X/A12Z"],
+	["iPad8,6","j320xap","0x18","0x8027","iPad Pro 12.9-inch (3rd gen, WiFi, 1TB)","A12X/A12Z"],
+	["iPad8,7","j321ap","0x0A","0x8027","iPad Pro 12.9-inch (3rd gen, Cellular)","A12X/A12Z"],
+	["iPad8,8","j321xap","0x1A","0x8027","iPad Pro 12.9-inch (3rd gen, Cellular, 1TB)","A12X/A12Z"],
+	["iPad8,9","j417ap","0x3C","0x8027","iPad Pro 11-inch (2nd gen, WiFi)","A12X/A12Z"],
+	["iPad8,10","j418ap","0x3E","0x8027","iPad Pro 11-inch (2nd gen, Cellular)","A12X/A12Z"],
+	["iPad8,11","j420ap","0x38","0x8027","iPad Pro 12.9-inch (4th gen, WiFi)","A12X/A12Z"],
+	["iPad8,12","j421ap","0x3A","0x8027","iPad Pro 12.9-inch (4th gen, Cellular)","A12X/A12Z"],
+	["iPad11,1","j210ap","0x14","0x8020","iPad mini (5th gen, WiFi)","A12"],
+	["iPad11,2","j211ap","0x16","0x8020","iPad mini (5th gen, Cellular)","A12"],
+	["iPad11,3","j217ap","0x1C","0x8020","iPad Air (3rd gen, WiFi)","A12"],
+	["iPad11,4","j218ap","0x1E","0x8020","iPad Air (3rd gen, Cellular)","A12"],
+	["iPad11,6","j171aap","0x24","0x8020","iPad (8th gen, WiFi)","A12"],
+	["iPad11,7","j172aap","0x26","0x8020","iPad (8th gen, Cellular)","A12"],
+	["iPad12,1","j181ap","0x18","0x8030","iPad (9th gen, WiFi)","A13"],
+	["iPad12,2","j182ap","0x1A","0x8030","iPad (9th gen, Cellular)","A13"],
+	["iPad13,1","j307ap","0x04","0x8101","iPad Air (4th gen, WiFi)","A14"],
+	["iPad13,2","j308ap","0x06","0x8101","iPad Air (4th gen, Cellular)","A14"],
+	["iPad13,4","j517ap","0x08","0x8103","iPad Pro 11-inch (3rd gen, WiFi)","M1"],
+	["iPad13,5","j517xap","0x0A","0x8103","iPad Pro 11-inch (3rd gen, WiFi, 2TB)","M1"],
+	["iPad13,6","j518ap","0x0C","0x8103","iPad Pro 11-inch (3rd gen, Cellular)","M1"],
+	["iPad13,7","j518xap","0x0E","0x8103","iPad Pro 11-inch (3rd gen, Cellular, 2TB)","M1"],
+	["iPad13,8","j522ap","0x18","0x8103","iPad Pro 12.9-inch (5th gen, WiFi)","M1"],
+	["iPad13,9","j522xap","0x1A","0x8103","iPad Pro 12.9-inch (5th gen, WiFi, 2TB)","M1"],
+	["iPad13,10","j523ap","0x1C","0x8103","iPad Pro 12.9-inch (5th gen, Cellular)","M1"],
+	["iPad13,11","j523xap","0x1E","0x8103","iPad Pro 12.9-inch (5th gen, Cellular, 2TB)","M1"],
+	["iPad13,16","j407ap","0x10","0x8103","iPad Air (5th gen, WiFi)","M1"],
+	["iPad13,17","j408ap","0x12","0x8103","iPad Air (5th gen, Cellular)","M1"],
+	["iPad13,18","j271ap","0x14","0x8101","iPad (10th gen, WiFi)","A14"],
+	["iPad13,19","j272ap","0x16","0x8101","iPad (10th gen, Cellular)","A14"],
+	["iPad14,1","j310ap","0x04","0x8110","iPad mini (6th gen, WiFi)","A15"],
+	["iPad14,2","j311ap","0x06","0x8110","iPad mini (6th gen, Cellular)","A15"],
+	["iPad14,3","j617ap","0x08","0x8112","iPad Pro 11-inch (4th gen, WiFi)","M2"],
+	["iPad14,4","j618ap","0x0A","0x8112","iPad Pro 11-inch (4th gen, Cellular)","M2"],
+	["iPad14,5","j620ap","0x0C","0x8112","iPad Pro 12.9-inch (6th gen, WiFi)","M2"],
+	["iPad14,6","j621ap","0x0E","0x8112","iPad Pro 12.9-inch (6th gen, Cellular)","M2"],
+	["iPad14,8","j507ap","0x10","0x8112","iPad Air 11-inch (M2, WiFi)","M2"],
+	["iPad14,9","j508ap","0x12","0x8112","iPad Air 11-inch (M2, Cellular)","M2"],
+	["iPad14,10","j537ap","0x14","0x8112","iPad Air 13-inch (M2, WiFi)","M2"],
+	["iPad14,11","j538ap","0x16","0x8112","iPad Air 13-inch (M2, Cellular)","M2"],
+	["iPad15,3","j607ap","0x08","0x8122","iPad Air 11-inch (M3, WiFi)","M3"],
+	["iPad15,4","j608ap","0x0A","0x8122","iPad Air 11-inch (M3, Cellular)","M3"],
+	["iPad15,5","j637ap","0x0C","0x8122","iPad Air 13-inch (M3, WiFi)","M3"],
+	["iPad15,6","j638ap","0x0E","0x8122","iPad Air 13-inch (M3, Cellular)","M3"],
+	["iPad15,7","j481ap","0x10","0x8120","iPad (A16, WiFi)","A16"],
+	["iPad15,8","j482ap","0x12","0x8120","iPad (A16, Cellular)","A16"],
+	["iPad16,1","j410ap","0x08","0x8130","iPad mini (A17 Pro, WiFi)","A17 Pro"],
+	["iPad16,2","j411ap","0x0A","0x8130","iPad mini (A17 Pro, Cellular)","A17 Pro"],
+	["iPad16,3","j717ap","0x08","0x8132","iPad Pro 11-inch (M4, WiFi)","M4"],
+	["iPad16,4","j718ap","0x0A","0x8132","iPad Pro 11-inch (M4, Cellular)","M4"],
+	["iPad16,5","j720ap","0x0C","0x8132","iPad Pro 13-inch (M4, WiFi)","M4"],
+	["iPad16,6","j721ap","0x0E","0x8132","iPad Pro 13-inch (M4, Cellular)","M4"],
+	["iPad16,8","j707ap","0x10","0x8132","iPad Air 11-inch (M4, Wi-Fi)","M4"],
+	["iPad16,9","j708ap","0x12","0x8132","iPad Air 11-inch (M4, Cellular)","M4"],
+	["iPad16,10","j737ap","0x14","0x8132","iPad Air 13-inch (M4, Wi-Fi)","M4"],
+	["iPad16,11","j738ap","0x16","0x8132","iPad Air 13-inch (M4, Cellular)","M4"],
+	["iPad17,1","j817ap","0x08","0x8142","iPad Pro 11-inch (M5, WiFi)","M5"],
+	["iPad17,2","j818ap","0x0A","0x8142","iPad Pro 11-inch (M5, Cellular)","M5"],
+	["iPad17,3","j820ap","0x0C","0x8142","iPad Pro 13-inch (M5, WiFi)","M5"],
+	["iPad17,4","j821ap","0x0E","0x8142","iPad Pro 13-inch (M5, Cellular)","M5"],
+	["iPhone99,11","vresearch101ap","0x90","0xFE01","iPhone 99,11",null]
+  ];
+
+  const UPLOAD_MAX_SIZE = 25 * 1024 * 1024;
+  const UPLOAD_MODEL_RE = /^[A-Za-z]{3,10}\d+,\d{1,2}$/;
+  const uploadState = { file: null, info: null, busy: false };
+
+  /** 字节数组转字符串（分块，避免大文件栈溢出） */
+  function shshBytesToString(u8, start = 0, end = u8.length) {
+    let out = '';
+    for (let i = start; i < end; i += 8192) {
+      out += String.fromCharCode.apply(null, u8.subarray(i, Math.min(i + 8192, end)));
+    }
+    return out;
+  }
+
+  function shshHexOf(u8, start = 0, end = u8.length) {
+    let out = '';
+    for (let i = start; i < end; i++) out += (u8[i] < 16 ? '0' : '') + u8[i].toString(16);
+    return out.toUpperCase();
+  }
+
+  function shshHexToDec(hex) {
+    const h = String(hex).replace(/^0+/, '');
+    return h ? BigInt('0x' + h).toString() : '0';
+  }
+
+  function shshB64ToBytes(b64) {
+    const bin = atob(String(b64).replace(/\s+/g, ''));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function shshReadLE(u8) {
+    let v = 0;
+    for (let i = u8.length - 1; i >= 0; i--) v = (v << 8) | u8[i];
+    return v;
+  }
+
+  function parseShshTlv(u8, off, depth) {
+    if (off + 2 > u8.length || depth > 40) return null;
+    const tagByte = u8[off];
+    let tag = tagByte;
+    let i = off + 1;
+    if ((tagByte & 0x1f) === 0x1f) {
+      tag = 0x1f;
+      let b;
+      do {
+        if (i >= u8.length) return null;
+        b = u8[i++];
+        tag = (tag << 7) | (b & 0x7f);
+      } while (b & 0x80);
+    }
+    if (i >= u8.length) return null;
+    let len = u8[i++];
+    if (len & 0x80) {
+      const n = len & 0x7f;
+      if (n > 4 || i + n > u8.length) return null;
+      len = 0;
+      for (let k = 0; k < n; k++) len = (len << 8) | u8[i++];
+    }
+    const end = i + len;
+    if (end > u8.length) return null;
+    const node = { tag, tagByte, len, valueStart: i, next: end };
+    if (tagByte & 0x20) {
+      node.children = [];
+      let p = i;
+      while (p < end) {
+        const child = parseShshTlv(u8, p, depth + 1);
+        if (!child) break;
+        node.children.push(child);
+        p = child.next;
+      }
+    } else {
+      node.value = u8.subarray(i, end);
+    }
+    return node;
+  }
+
+  function parseShshOldDer(u8) {
+    if (!u8 || u8[0] !== 0x30) return null;
+    const root = parseShshTlv(u8, 0, 0);
+    if (!root || !root.children) return null;
+
+    const out = {};
+    const hashes = [];
+
+    (function walk(node) {
+      if (!node) return;
+      if (node.tag === 0x81 && node.value) {
+        let rev = '';
+        for (let k = node.value.length - 1; k >= 0; k--) rev += (node.value[k] < 16 ? '0' : '') + node.value[k].toString(16);
+        out.ecid = shshHexToDec(rev);
+        out.ecidHex = rev.toUpperCase();
+      } else if (node.tag === 0x82 && node.value) {
+        out.cpid = shshReadLE(node.value);
+      } else if (node.tag === 0x83 && node.value) {
+        out.bord = shshReadLE(node.value);
+      } else if (node.tag === 0x84 && node.value) {
+        out.sdom = node.value[0];
+      } else if (node.tag === 0x86 && node.value) {
+        out.iboot = shshBytesToString(node.value).replace(/[^\x20-\x7e]/g, '');
+      } else if (node.tag >= 0x87 && node.tag <= 0xb7 && node.len === 20) {
+        hashes.push(shshHexOf(node.value));
+      }
+      if (node.children) node.children.forEach(walk);
+    })(root);
+
+    if (out.ecid === undefined && out.cpid === undefined) return null;
+    out.hashes = hashes;
+    return out;
+  }
+
+  function shshPlistData(xml, key) {
+    const re = new RegExp('<key>' + key + '</key>\\s*<data>\\s*([\\s\\S]*?)<\\/data>');
+    const m = xml.match(re);
+    return m ? shshB64ToBytes(m[1]) : null;
+  }
+
+  function shshPlistText(xml, key) {
+    const re = new RegExp('<key>' + key + '</key>\\s*<(?:string|integer)>([^<]*)</(?:string|integer)>');
+    const m = xml.match(re);
+    return m ? m[1].trim() : null;
+  }
+
+  function parseShshIm4m(u8) {
+    const out = { length: u8.length };
+    let mi = -1;
+    for (let i = 0; i < u8.length - 4; i++) {
+      if (u8[i] === 0x49 && u8[i + 1] === 0x4d && u8[i + 2] === 0x34 && u8[i + 3] === 0x4d) { mi = i; break; }
+    }
+    if (mi !== -1) { out.magic = 'IM4M'; out.im4mOffset = mi - 4; }
+    else out.magic = shshBytesToString(u8, 0, 4) || '?';
+
+    const entries = [];
+    const comps = [];
+    let off = 0;
+    const scanStart = mi !== -1 ? mi - 4 : 0;
+    while (off < u8.length) {
+      let p = -1;
+      for (let j = off; j < u8.length - 1; j++) {
+        if (u8[j] === 0x16 && u8[j + 1] === 0x04) { p = j; break; }
+      }
+      if (p === -1) break;
+      if (p < scanStart) { off = p + 2; continue; }
+      if (p > scanStart + 3700) break;
+      if (p + 8 > u8.length) break;
+      const name = shshBytesToString(u8, p + 2, p + 6);
+      const typ = u8[p + 6];
+      if (typ === 0x02) {
+        const vlen = u8[p + 7];
+        if (p + 8 + vlen > u8.length) break;
+        const hex = shshHexOf(u8.subarray(p + 8, p + 8 + vlen));
+        entries.push({ name, hex, dec: shshHexToDec(hex) });
+        off = p + 8 + vlen;
+      } else if (typ === 0x31 && /^[A-Za-z0-9]+$/.test(name)) {
+        const vlen = u8[p + 7];
+        comps.push({ name, len: vlen });
+        off = p + 8;
+      } else if (name === 'DGST' && typ === 0x04) {
+        const vlen = u8[p + 7];
+        if ((vlen === 0x14 || vlen === 0x20) && p + 8 + vlen <= u8.length) {
+          const hx = shshHexOf(u8.subarray(p + 8, p + 8 + vlen));
+          for (let c = comps.length - 1; c >= 0; c--) {
+            if (comps[c].dgst === undefined) { comps[c].dgst = hx; break; }
+          }
+          off = p + 8 + vlen;
+        } else off = p + 5;
+      } else off = p + 5;
+    }
+    out.entries = entries;
+    out.comps = comps.filter((c) => c.name !== 'DGST');
+    for (const e of entries) {
+      if (e.name === 'ECID') { out.ecid = e.dec; out.ecidHex = e.hex; }
+      else if (e.name === 'CHIP') out.cpid = parseInt(e.dec, 10);
+      else if (e.name === 'BORD' || e.name === 'BDID') out.bord = parseInt(e.dec, 10);
+      else if (e.name === 'SDOM') out.sdom = parseInt(e.dec, 10);
+      else if (e.name === 'PROD' || e.name === 'CEPO') out.prod = parseInt(e.dec, 10);
+    }
+    return out;
+  }
+
+  function lookupShshDevice(cpid, bord) {
+    for (const d of SHSH_DEVICES) {
+      if (parseInt(d[2], 16) === bord && parseInt(d[3], 16) === cpid) {
+        return { product_type: d[0], hardware_model: d[1], name: d[4], soc: d[5] || null };
+      }
+    }
+    return null;
+  }
+
+  function parseShshFile(u8) {
+    const head = shshBytesToString(u8, 0, Math.min(512, u8.length));
+    const isPlist = head.includes('<plist') || head.includes('<?xml');
+    let info = null;
+
+    if (isPlist) {
+      const xml = shshBytesToString(u8);
+      if (xml.includes('ApImg4Ticket')) {
+        const der = shshPlistData(xml, 'ApImg4Ticket');
+        if (!der) return null;
+        info = { format: '64位', extra: {}, im4m: parseShshIm4m(der) };
+      } else {
+        const der = shshPlistData(xml, 'APTicket');
+        if (!der) return null;
+        const core = parseShshOldDer(der);
+        if (!core) return null;
+        info = { format: '32位', ...core };
+      }
+      info.generator = shshPlistText(xml, 'generator');
+      info.productVersion = shshPlistText(xml, 'productVersion');
+      info.buildVersion = shshPlistText(xml, 'buildVersion');
+      info.productType = shshPlistText(xml, 'productType');
+      const topEcid = shshPlistText(xml, 'ecid') || shshPlistText(xml, 'ApECID');
+      if (info.ecid === undefined && topEcid && /^\d+$/.test(topEcid)) info.ecid = topEcid;
+    } else if (u8[0] === 0x30) {
+      const core = parseShshOldDer(u8);
+      if (!core) return null;
+      info = { format: '32位', ...core };
+    } else {
+      const txt = shshBytesToString(u8);
+      if (/^[A-Za-z0-9+/=\s]+$/.test(txt)) {
+        const core = parseShshOldDer(shshB64ToBytes(txt));
+        if (core) info = { format: '32位', ...core };
+      }
+    }
+
+    if (!info) return null;
+
+    if (info.im4m) {
+      const m = info.im4m;
+      if (info.ecid === undefined && m.ecid !== undefined) info.ecid = m.ecid;
+      if (info.ecidHex === undefined && m.ecidHex !== undefined) info.ecidHex = m.ecidHex;
+      if (info.cpid === undefined && m.cpid !== undefined) info.cpid = m.cpid;
+      if (info.bord === undefined && m.bord !== undefined) info.bord = m.bord;
+      if (info.sdom === undefined && m.sdom !== undefined) info.sdom = m.sdom;
+      if (info.prod === undefined && m.prod !== undefined) info.prod = m.prod;
+    }
+
+    if (info.ecid === undefined && info.cpid === undefined && !info.productType) return null;
+
+    info.device = null;
+    if (info.cpid !== undefined && info.bord !== undefined) {
+      info.device = lookupShshDevice(info.cpid, info.bord);
+    }
+    if (!info.device && info.productType) {
+      const d = SHSH_DEVICES.find((item) => item[0] === info.productType);
+      if (d) info.device = { product_type: d[0], hardware_model: d[1], name: d[4], soc: d[5] || null };
+    }
+    return info;
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1048576).toFixed(1)} MB`;
+  }
+
+  function normalizeUploadModel(raw) {
+    const value = String(raw || '').trim();
+    if (!value) return '';
+    const hit = SHSH_DEVICES.find((d) => d[0].toLowerCase() === value.toLowerCase());
+    return hit ? hit[0] : value;
+  }
+
+  function uploadDetailHtml(info) {
+    const rows = [];
+    const row = (key, value) => rows.push(`<tr><th>${esc(key)}</th><td>${value}</td></tr>`);
+
+    if (info.device) {
+      row('设备', esc(info.device.name || '—'));
+      row('型号', `<code>${esc(info.device.product_type)}</code>`);
+      row('板型', `<code>${esc(info.device.hardware_model)}</code>`);
+    } else if (info.productType) {
+      row('型号', `<code>${esc(info.productType)}</code>`);
+    }
+    row('格式', info.format === '32位' ? '32 位' : '64 位');
+    if (info.ecid !== undefined) {
+      row('ECID', esc(info.ecid));
+      if (info.ecidHex) row('ECID (Hex)', `<code>0x${esc(String(info.ecidHex).replace(/^0x/i, '').replace(/^0+(?=[0-9A-Fa-f])/, ''))}</code>`);
+    }
+    if (info.cpid !== undefined) {
+      row('CPID', `<code>0x${Number(info.cpid).toString(16).toUpperCase()}</code>`);
+      if (info.device && info.device.soc) row('SoC', esc(info.device.soc));
+    }
+    if (info.bord !== undefined) row('BORD', `<code>0x${Number(info.bord).toString(16).toUpperCase()}</code>`);
+    if (info.sdom !== undefined) row('SDOM', esc(info.sdom));
+    if (info.prod !== undefined) row('PROD', esc(info.prod));
+    if (info.iboot) row('iBoot', `<code>${esc(info.iboot)}</code>`);
+    if (info.generator) row('Generator', `<code>${esc(info.generator)}</code>`);
+    if (info.productVersion) row('版本', esc(info.productVersion));
+    if (info.buildVersion) row('Build', `<code>${esc(info.buildVersion)}</code>`);
+
+    let html = `<table class="upload-info-table"><tbody>${rows.join('')}</tbody></table>`;
+
+    if (info.hashes && info.hashes.length) {
+      const list = info.hashes.map((h) => `<div class="upload-comp-row single"><span class="ch">${esc(h)}</span></div>`).join('');
+      html += `<div class="upload-detail-section"><h4>SHA1 摘要 — ${info.hashes.length} 条</h4>${list}</div>`;
+    }
+    if (info.im4m && info.im4m.comps && info.im4m.comps.length) {
+      const comps = info.im4m.comps;
+      const withDgst = comps.filter((c) => c.dgst).length;
+      const list = comps.map((c) => `<div class="upload-comp-row"><span class="cn">${esc(c.name)}</span><span class="ch">${c.dgst ? esc(c.dgst) : '—'}</span></div>`).join('');
+      html += `<div class="upload-detail-section"><h4>IM4M — ${comps.length} 组件，${withDgst} DGST</h4>${list}</div>`;
+    }
+    return html;
+  }
+
+  function initUpload() {
+    const form = $('#uploadForm');
+    if (!form) return;
+
+    const fileInput = $('#uploadFile');
+    const uploadArea = $('#uploadArea');
+    const fileNameEl = $('#uploadFileName');
+    const ecidInput = $('#uploadEcid');
+    const modelInput = $('#uploadModel');
+    const iosInput = $('#uploadIos');
+    const buildInput = $('#uploadBuild');
+    const submitBtn = $('#uploadSubmit');
+    const resetBtn = $('#uploadReset');
+    const resultBox = $('#uploadResult');
+    const detailWrap = $('#uploadDetailWrap');
+    const detailBox = $('#uploadDetail');
+    const datalist = $('#uploadModelList');
+
+    if (datalist) {
+      const seen = new Set();
+      datalist.innerHTML = SHSH_DEVICES.map((d) => {
+        if (seen.has(d[0])) return '';
+        seen.add(d[0]);
+        return `<option value="${esc(d[0])}">${esc(d[4])}</option>`;
+      }).join('');
+    }
+
+    const idleResult = () => placeholderHtml('选择 SHSH 文件并核对设备信息后，点击「上传到爱思」');
+    resultBox.innerHTML = idleResult();
+
+    function checkReady() {
+      const ready = !!(uploadState.file
+        && ecidInput.value.trim()
+        && modelInput.value.trim()
+        && iosInput.value.trim()
+        && buildInput.value.trim());
+      submitBtn.disabled = uploadState.busy || !ready;
+    }
+
+    function setFile(file) {
+      uploadState.file = file || null;
+      const icon = uploadArea.querySelector('i');
+      if (file) {
+        fileNameEl.textContent = `${file.name} · ${formatFileSize(file.size)}`;
+        uploadArea.classList.add('has-file');
+        if (icon) icon.className = 'fa-solid fa-file-code';
+      } else {
+        fileNameEl.textContent = '点击选择或拖拽 SHSH 文件';
+        uploadArea.classList.remove('has-file');
+        if (icon) icon.className = 'fa-solid fa-cloud-arrow-up';
+      }
+      checkReady();
+    }
+
+    function clearParsedFields() {
+      ecidInput.value = '';
+      modelInput.value = '';
+      iosInput.value = '';
+      buildInput.value = '';
+      uploadState.info = null;
+      detailWrap.hidden = true;
+      detailWrap.open = false;
+      detailBox.innerHTML = '';
+    }
+
+    async function handleFile(file) {
+      if (!file) return;
+      if (!file.size) {
+        toast('SHSH 文件为空', 'error');
+        return;
+      }
+      if (file.size > UPLOAD_MAX_SIZE) {
+        toast('SHSH 文件过大（上限 25 MB）', 'error');
+        return;
+      }
+      if (uploadState.busy) return;
+
+      uploadState.file = file;
+      setFile(file);
+      clearParsedFields();
+      resultBox.innerHTML = `<div class="notice info"><i class="fa-solid fa-spinner fa-spin"></i>
+        <div>正在解析 SHSH 文件…</div></div>`;
+
+      let info = null;
+      try {
+        const buffer = await file.arrayBuffer();
+        if (uploadState.file !== file) return;
+        info = parseShshFile(new Uint8Array(buffer));
+      } catch (_) {
+        info = null;
+      }
+      if (uploadState.file !== file) return;
+
+      uploadState.info = info;
+      if (info) {
+        if (info.ecid !== undefined) ecidInput.value = String(info.ecid);
+        const model = info.device ? info.device.product_type : info.productType;
+        if (model) modelInput.value = model;
+        if (info.productVersion) iosInput.value = info.productVersion;
+        if (info.buildVersion) buildInput.value = info.buildVersion;
+        detailBox.innerHTML = uploadDetailHtml(info);
+        detailWrap.hidden = false;
+        detailWrap.open = true;
+
+        if (iosInput.value.trim() && buildInput.value.trim()) {
+          resultBox.innerHTML = `<div class="notice info"><i class="fa-solid fa-circle-info"></i>
+            <div>已解析 SHSH 文件，请核对 ECID、型号、iOS 版本与 Build 后上传。</div></div>`;
+        } else {
+          resultBox.innerHTML = `<div class="notice info"><i class="fa-solid fa-circle-info"></i>
+            <div>已解析 SHSH 文件，请手动补全 <strong>iOS 版本</strong> 和 <strong>Build 编译号</strong> 后上传。</div></div>`;
+        }
+      } else {
+        resultBox.innerHTML = `<div class="notice info"><i class="fa-solid fa-circle-info"></i>
+          <div>未能从该文件解析出设备信息，请手动填写 ECID、型号、iOS 版本与 Build 后再上传。</div></div>`;
+      }
+      checkReady();
+    }
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (file) handleFile(file);
+    });
+
+    ['dragenter', 'dragover'].forEach((type) => {
+      uploadArea.addEventListener(type, (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((type) => {
+      uploadArea.addEventListener(type, (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('is-dragover');
+      });
+    });
+    uploadArea.addEventListener('drop', (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+
+    [ecidInput, modelInput, iosInput, buildInput].forEach((input) => {
+      input.addEventListener('input', () => {
+        if (input === buildInput) {
+          const pos = input.selectionStart;
+          input.value = input.value.toUpperCase();
+          if (pos != null) input.setSelectionRange(pos, pos);
+        }
+        if (!uploadState.busy && resultBox.querySelector('.notice.success, .notice.error')) {
+          resultBox.innerHTML = idleResult();
+        }
+        checkReady();
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (uploadState.busy) return;
+      fileInput.value = '';
+      clearParsedFields();
+      uploadState.file = null;
+      setFile(null);
+      resultBox.innerHTML = idleResult();
+    });
+
+    resultBox.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-upload-goto]');
+      if (!link) return;
+      activateTab('i4');
+      const i4Ecid = $('#i4Ecid');
+      const i4Model = $('#i4Model');
+      if (i4Ecid) i4Ecid.value = ecidInput.value.trim();
+      if (i4Model) {
+        const model = normalizeUploadModel(modelInput.value);
+        if ($$('option', i4Model).some((opt) => opt.value === model)) i4Model.value = model;
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (uploadState.busy) return;
+
+      const file = uploadState.file;
+      if (!file) {
+        toast('请选择 SHSH 文件', 'error');
+        return;
+      }
+      const ecid = cleanEcid(ecidInput.value);
+      if (!ecid.ok) {
+        toast(ecid.msg, 'error');
+        ecidInput.focus();
+        return;
+      }
+      const model = normalizeUploadModel(modelInput.value);
+      if (!UPLOAD_MODEL_RE.test(model)) {
+        toast('设备型号格式不正确，例如 iPhone8,2', 'error');
+        modelInput.focus();
+        return;
+      }
+      modelInput.value = model;
+
+      let version = iosInput.value.trim().replace(/\s+/g, '');
+      let build = buildInput.value.trim().toUpperCase().replace(/\s+/g, '');
+      const combined = version.match(/^(\d{1,2}(?:\.\d{1,2}){1,2})[（(]([0-9A-Za-z]+)[)）]$/);
+      if (combined) {
+        version = combined[1];
+        if (!build) build = combined[2].toUpperCase();
+      }
+      if (!/^\d{1,2}(\.\d{1,2}){1,2}$/.test(version)) {
+        toast('iOS 版本格式不正确，例如 9.3.5 或 12.2', 'error');
+        iosInput.focus();
+        return;
+      }
+      if (!/^[0-9A-Za-z]{3,16}$/.test(build)) {
+        toast('Build 编译号格式不正确，例如 13G36 或 16E227', 'error');
+        buildInput.focus();
+        return;
+      }
+      iosInput.value = version;
+      buildInput.value = build;
+
+      uploadState.busy = true;
+      setBtnBusy(submitBtn, true, '上传中...');
+      resultBox.innerHTML = `<div class="notice info"><i class="fa-solid fa-spinner fa-spin"></i>
+        <div><strong>正在上传到爱思服务器…</strong>${esc(model)} · ${esc(version)}(${esc(build)})</div></div>`;
+
+      try {
+        const fd = new FormData();
+        fd.append('shsh', file, file.name);
+        fd.append('ecid', ecid.dec);
+        fd.append('model', model);
+        fd.append('ios', version);
+        fd.append('build', build);
+
+        let res;
+        try {
+          res = await fetch(`${API_URL}?act=shsh_upload`, { method: 'POST', body: fd, cache: 'no-store' });
+        } catch (_) {
+          const netErr = new Error(GATEWAY_HINT);
+          netErr.code = 'GATEWAY_MISSING';
+          throw netErr;
+        }
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) {
+          const missErr = new Error(GATEWAY_HINT);
+          missErr.code = 'GATEWAY_MISSING';
+          throw missErr;
+        }
+        const data = await res.json();
+        if (!data || !data.success) {
+          throw new Error((data && data.message) || '上传失败，请检查设备信息后重试');
+        }
+
+        if (data.verified) {
+          resultBox.innerHTML = `<div class="notice success"><i class="fa-solid fa-circle-check"></i>
+            <div><strong>SHSH 上传成功！</strong>${esc(data.model)} ${esc(data.ios)} 已保存到爱思服务器，可在「查询工具 → 爱思 SHSH2」中按同一 ECID 查询确认。
+            <div class="action-row">
+              <a class="btn-primary btn-sm" href="#tools" data-upload-goto="i4">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>去查询</span>
+              </a>
+            </div></div></div>`;
+        } else {
+          resultBox.innerHTML = `<div class="notice info"><i class="fa-solid fa-circle-info"></i>
+            <div><strong>已提交到爱思服务器，但暂未查到该版本。</strong>请确认 ECID、型号、iOS 版本（${esc(data.ios)}）与文件匹配，服务器入库也可能存在延迟。</div></div>`;
+        }
+        toast(data.verified ? 'SHSH 上传成功' : '已提交，但暂未查到该版本', data.verified ? 'success' : 'info');
+      } catch (err) {
+        resultBox.innerHTML = errorNotice(describeError(err));
+      } finally {
+        uploadState.busy = false;
+        setBtnBusy(submitBtn, false);
+        checkReady();
+      }
+    });
+
+    checkReady();
+  }
+
+  /* ==========================================================================
+   * 7. Cydia SHSH 查询
    * ======================================================================== */
   const cydiaState = { ecid: '', items: [] };
 
@@ -890,7 +1668,7 @@
   }
 
   /* ==========================================================================
-   * 7. TSS Saver 查询
+   * 8. TSS Saver 查询
    * ======================================================================== */
   const tssState = { ecid: '', url: '' };
 
@@ -999,7 +1777,7 @@
 
 
   /* ==========================================================================
-   * 8. SHSH 修补（BUID 清单爬取自 jjr.one，已本地化，不再请求其服务器）
+   * 9. SHSH 修补（BUID 清单已本地化，不再请求 jjr.one）
    * ======================================================================== */
   const PATCH_BUID_RE = /VFJFQ[^<]*?(?=<\/data>)/;
   const PATCH_REMOVE_KEYS = [
@@ -1237,7 +2015,7 @@
   }
 
   /* ==========================================================================
-   * 9. ECID 进制转换
+   * 10. ECID 进制转换
    * ======================================================================== */
   function renderConvertIdle() {
     const box = $('#convertResult');
@@ -1350,10 +2128,10 @@
   }
 
   /* ==========================================================================
-   * 10. 页面交互：导航高亮、页脚计时器、FAB 与主题
+   * 11. 页面交互：导航高亮、页脚计时器
    * ======================================================================== */
 
-  /** 8.1 导航高亮（跟随滚动位置） */
+  /** 11.1 导航高亮（跟随滚动位置） */
   function initNavHighlight() {
     const navLinks = $$('nav ul li a');
     if (!navLinks.length) return;
@@ -1428,7 +2206,7 @@
     updateActive();
   }
 
-  /** 8.2 页脚站点运行计时器（与 haonp.top 页脚保持一致的起始时间） */
+  /** 11.2 页脚站点运行计时器（与 haonp.top 页脚保持一致的起始时间） */
   function initSiteTimer() {
     const START_DATE = new Date(2026, 11, 25, 0, 0, 0);
     const fields = {
@@ -1460,13 +2238,14 @@
   }
 
   /* ==========================================================================
-   * 11. 初始化
+   * 12. 初始化
    * ======================================================================== */
   function init() {
     initTabs();
     initI4();
     initCydia();
     initTss();
+    initUpload();
     initConvert();
     initPatch();
     initNavHighlight();
