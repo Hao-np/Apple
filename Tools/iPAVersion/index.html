@@ -104,13 +104,37 @@
       </div>
       <div class="target">
         <label for="targetOS">设备系统</label>
-        <input id="targetOS" type="text" list="osList" value="16.0" autocomplete="off" spellcheck="false" aria-label="设备 iOS 版本">
+        <input id="targetOS" type="text" list="osList" value="6.0" autocomplete="off" spellcheck="false" aria-label="设备 iOS 版本">
         <datalist id="osList"></datalist>
       </div>
       <div class="tb-spacer"></div>
       <button class="btn-sm" id="btnCsv" type="button">导出 CSV</button>
       <button class="btn-sm" id="btnJson" type="button">导出 JSON</button>
       <button class="btn-sm" id="btnClear" type="button">清空</button>
+    </div>
+
+    <div class="card rename-panel" id="renamePanel" hidden>
+      <div class="rp-head">
+        <span class="rp-title">重命名导出</span>
+        <span class="rp-hint">勾选要包含的字段，下载时自动按规则改名</span>
+        <div class="rp-presets">
+          <button class="rp-preset" id="rpDefault" type="button">默认格式</button>
+          <button class="rp-preset" id="rpFull" type="button">含包名</button>
+        </div>
+      </div>
+      <div class="rp-body">
+        <div class="rp-options">
+          <label class="rp-opt"><input type="checkbox" data-rn="name" checked><span>应用名</span></label>
+          <label class="rp-opt"><input type="checkbox" data-rn="version" checked><span>应用版本</span></label>
+          <label class="rp-opt"><input type="checkbox" data-rn="bundle"><span>包名</span></label>
+          <label class="rp-opt"><input type="checkbox" data-rn="minOS" checked><span>最低系统版本</span></label>
+        </div>
+        <div class="rp-actions">
+          <button class="btn-sm accent" id="btnRenameZip" type="button">打包下载重命名 (.zip)</button>
+          <button class="btn-sm" id="btnCopyNames" type="button">复制文件名</button>
+        </div>
+      </div>
+      <div class="rp-preview"><span>文件名预览</span><code id="rnPreview">Demo_1.0.0(os6.0).ipa</code></div>
     </div>
 
     <div class="card table-card" id="tableCard" hidden>
@@ -146,6 +170,7 @@
           <li>支持的架构：arm64、arm64e、armv7…</li>
           <li>设备家族：iPhone、iPad、Mac</li>
           <li>安装包大小与构建 SDK</li>
+          <li>支持按勾选字段重命名导出 IPA</li>
         </ul>
       </div>
       <div class="card info">

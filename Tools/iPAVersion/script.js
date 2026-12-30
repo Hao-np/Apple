@@ -679,6 +679,10 @@
     stBad: $('#stBad'), stAvg: $('#stAvg'), distNote: $('#distNote'), distBar: $('#distBar'),
     toolbar: $('#toolbar'), searchInput: $('#searchInput'), targetOS: $('#targetOS'), osList: $('#osList'),
     btnCsv: $('#btnCsv'), btnJson: $('#btnJson'), btnClear: $('#btnClear'),
+    renamePanel: $('#renamePanel'), rnPreview: $('#rnPreview'),
+    rpDefault: $('#rpDefault'), rpFull: $('#rpFull'),
+    btnRenameZip: $('#btnRenameZip'), btnCopyNames: $('#btnCopyNames'),
+    rnOptions: Array.from(document.querySelectorAll('.rp-opt input[data-rn]')),
     tableCard: $('#tableCard'), tbody: $('#tbody'), emptyFilter: $('#emptyFilter'), toast: $('#toast')
   };
 
@@ -719,6 +723,209 @@
     const d = new Date();
     const p = function (n) { return String(n).padStart(2, '0'); };
     return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  /* ---------- 重命名导出 ---------- */
+  function renameOpts() {
+    const o = { name: false, version: false, bundle: false, minOS: false };
+    for (const inp of el.rnOptions) o[inp.getAttribute('data-rn')] = inp.checked;
+    return o;
+  }
+  function safeName(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^\.+|\.+$/g, '');
+  }
+  function buildNewName(r, opts) {
+    const parts = [];
+    const fallback = safeName((r.fileName || '').replace(/\.(ipa|zip)$/i, ''));
+    if (opts.name) parts.push(safeName(r.name) || fallback);
+    if (opts.version) parts.push(safeName(r.shortVersion));
+    if (opts.bundle) parts.push(safeName(r.bundleId));
+    let base = parts.filter(Boolean).join('_');
+    if (opts.minOS) {
+      const ver = C.formatVer(r.minOSVer) || safeName(r.minOS || '');
+      if (ver) base += '(os' + ver + ')';
+    }
+    return (base || fallback || 'App') + '.ipa';
+  }
+  function updatePreview() {
+    const opts = renameOpts();
+    const sample = records.find(function (r) { return !r.error; }) || {
+      name: 'Demo', shortVersion: '1.0.0', bundleId: 'com.demo',
+      minOS: '6.0', minOSVer: [6, 0, 0], fileName: 'Demo.ipa'
+    };
+    el.rnPreview.textContent = buildNewName(sample, opts);
+    for (const inp of el.rnOptions) {
+      const lab = inp.closest('.rp-opt');
+      if (lab) lab.classList.toggle('on', inp.checked);
+    }
+    const all = Object.keys(opts).every(function (k) { return opts[k]; });
+    el.rpFull.classList.toggle('active', all);
+    el.rpDefault.classList.toggle('active', !all && opts.name && opts.version && opts.minOS && !opts.bundle);
+  }
+  function uniqueNames(list) {
+    const used = new Set();
+    return list.map(function (item) {
+      let name = item.name;
+      if (!used.has(name)) { used.add(name); return Object.assign({}, item, { name: name }); }
+      const dot = name.lastIndexOf('.');
+      const stem = dot > 0 ? name.slice(0, dot) : name;
+      const ext = dot > 0 ? name.slice(dot) : '';
+      let i = 2, cand;
+      do { cand = stem + '-' + i + ext; i++; } while (used.has(cand));
+      used.add(cand);
+      return Object.assign({}, item, { name: cand });
+    });
+  }
+  function downloadBlob(name, blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
+  const CRC_TABLE = (function () {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+  async function crc32OfFile(file) {
+    let crc = 0xffffffff;
+    const step = 1024 * 1024;
+    for (let off = 0; off < file.size; off += step) {
+      const buf = new Uint8Array(await file.slice(off, off + step).arrayBuffer());
+      for (let i = 0; i < buf.length; i++) crc = CRC_TABLE[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  /* 以 ZIP store 模式打包，分块计算 CRC，不把整包读进内存 */
+  async function buildZip(entries, onStep) {
+    const chunks = [];
+    const dir = [];
+    const enc = new TextEncoder();
+    let offset = 0;
+    for (let idx = 0; idx < entries.length; idx++) {
+      const e = entries[idx];
+      const nameBytes = enc.encode(e.name);
+      const crc = await crc32OfFile(e.file);
+      const local = new Uint8Array(30 + nameBytes.length);
+      const dv = new DataView(local.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true);
+      dv.setUint16(10, 0, true);
+      dv.setUint16(12, 0x21, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, e.file.size, true);
+      dv.setUint32(22, e.file.size, true);
+      dv.setUint16(26, nameBytes.length, true);
+      dv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      chunks.push(local, e.file);
+
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x21, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, e.file.size, true);
+      cv.setUint32(24, e.file.size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      dir.push(cd);
+      offset += local.length + e.file.size;
+      if (onStep) onStep(idx + 1, entries.length);
+    }
+    const cdOffset = offset;
+    let cdSize = 0;
+    for (const d of dir) { chunks.push(d); cdSize += d.length; }
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, cdOffset, true);
+    ev.setUint16(20, 0, true);
+    chunks.push(eocd);
+    return new Blob(chunks, { type: 'application/zip' });
+  }
+  function downloadOne(id) {
+    const r = records.find(function (x) { return x.id === id; });
+    if (!r || r.error || !r.file) { toast('该文件无法重命名'); return; }
+    const name = buildNewName(r, renameOpts());
+    downloadBlob(name, r.file);
+    toast('已下载：' + name);
+  }
+  async function downloadAllRenamed() {
+    const opts = renameOpts();
+    const valid = records.filter(function (r) { return !r.error && r.file; });
+    if (!valid.length) { toast('没有可重命名的应用'); return; }
+    const entries = uniqueNames(valid.map(function (r) {
+      return { name: buildNewName(r, opts), file: r.file };
+    }));
+    el.btnRenameZip.disabled = true;
+    const oldText = el.btnRenameZip.textContent;
+    try {
+      const blob = await buildZip(entries, function (i, total) {
+        el.btnRenameZip.textContent = '正在打包 ' + i + ' / ' + total;
+      });
+      downloadBlob('IPA重命名_' + stamp() + '.zip', blob);
+      toast('已打包 ' + entries.length + ' 个重命名 IPA');
+    } catch (err) {
+      toast('打包失败：' + ((err && err.message) || String(err)));
+    } finally {
+      el.btnRenameZip.disabled = false;
+      el.btnRenameZip.textContent = oldText;
+    }
+  }
+  async function copyNames() {
+    const opts = renameOpts();
+    const names = uniqueNames(records.filter(function (r) { return !r.error; }).map(function (r) {
+      return { name: buildNewName(r, opts) };
+    })).map(function (x) { return x.name; });
+    if (!names.length) { toast('没有可复制的文件名'); return; }
+    const text = names.join('\n');
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('fallback');
+      await navigator.clipboard.writeText(text);
+      toast('已复制 ' + names.length + ' 个文件名');
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      toast(ok ? '已复制 ' + names.length + ' 个文件名' : '复制失败，请手动选择');
+    }
   }
 
   /* ---------- 文件收集 ---------- */
@@ -808,6 +1015,7 @@
       try {
         rec = await C.analyzeIpa(f);
         rec.id = nextId++;
+        rec.file = f;
       } catch (err) {
         rec = {
           id: nextId++, fileName: f.name, fileSize: f.size,
@@ -877,8 +1085,12 @@
   }
 
   function rowHtml(r, target) {
-    const del = '<td class="ops"><button class="del" data-id="' + r.id + '" title="移除" aria-label="移除">' +
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></td>';
+    const delBtn = '<button class="del" data-id="' + r.id + '" title="移除" aria-label="移除">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>';
+    const dlBtn = '<button class="dl" data-id="' + r.id + '" title="下载重命名：' + esc(buildNewName(r, renameOpts())) + '" aria-label="下载重命名">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></button>';
+    const delErr = '<td class="ops"><div class="ops-inner">' + delBtn + '</div></td>';
+    const del = '<td class="ops"><div class="ops-inner">' + dlBtn + delBtn + '</div></td>';
 
     if (r.error) {
       return '<tr class="err">' +
@@ -887,7 +1099,7 @@
         '<div class="app-bid">解析失败 · ' + esc(r.error) + '</div></div></div></td>' +
         '<td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td>' +
         '<td><span class="state bad">无法读取</span></td>' +
-        '<td class="c-size">' + C.formatSize(r.fileSize) + '</td>' + del + '</tr>';
+        '<td class="c-size">' + C.formatSize(r.fileSize) + '</td>' + delErr + '</tr>';
     }
 
     const supported = r.minOSVer ? C.cmpVer(target, r.minOSVer) >= 0 : null;
@@ -970,7 +1182,9 @@
     el.dzTitle.textContent = hasAny ? '继续拖入更多 .ipa 文件' : '把 .ipa 文件拖到这里';
     el.summary.hidden = !hasAny;
     el.toolbar.hidden = !hasAny;
+    el.renamePanel.hidden = !hasAny;
     el.tableCard.hidden = !hasAny;
+    updatePreview();
     if (!hasAny) { el.tbody.innerHTML = ''; return; }
 
     const target = currentTarget();
@@ -1129,6 +1343,8 @@
   });
 
   el.tbody.addEventListener('click', function (e) {
+    const dl = e.target.closest('.dl');
+    if (dl) { downloadOne(Number(dl.getAttribute('data-id'))); return; }
     const btn = e.target.closest('.del');
     if (!btn) return;
     const id = Number(btn.getAttribute('data-id'));
@@ -1137,6 +1353,27 @@
     records = records.filter(function (r) { return r.id !== id; });
     render();
   });
+
+  for (const inp of el.rnOptions) {
+    inp.addEventListener('change', function () {
+      updatePreview();
+      scheduleRender();
+    });
+  }
+  el.rpDefault.addEventListener('click', function () {
+    const o = renameOpts();
+    o.name = true; o.version = true; o.bundle = false; o.minOS = true;
+    for (const inp of el.rnOptions) inp.checked = !!o[inp.getAttribute('data-rn')];
+    updatePreview();
+    scheduleRender();
+  });
+  el.rpFull.addEventListener('click', function () {
+    for (const inp of el.rnOptions) inp.checked = true;
+    updatePreview();
+    scheduleRender();
+  });
+  el.btnRenameZip.addEventListener('click', downloadAllRenamed);
+  el.btnCopyNames.addEventListener('click', copyNames);
 
   el.searchInput.addEventListener('input', function () {
     searchQuery = el.searchInput.value;
