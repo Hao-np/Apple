@@ -1,0 +1,25 @@
+Origin: Nebula Repo
+Label: Nebula Repo
+Suite: stable
+Version: 1.0.0
+Codename: ios
+Date: Wed, 30 Dec 2026 23:42:39 UTC
+Architectures: iphoneos-arm64 iphoneos-arm
+Components: main
+Description: 精选 iOS 越狱插件与效率工具 · 支持 iOS 15 – 16
+MD5Sum:
+ 88b36ebd50ef62b97c1019b87c24c431     6473 Packages
+ 6016c2f16e3600abe9d040ae771351e3     2583 Packages.gz
+ da40c7db65255834cff9e030244f5ca4     2749 Packages.bz2
+SHA1:
+ c5ed3aae04f9ed6fa1ad72436acfeb2527241716     6473 Packages
+ 91c55ad33d99022d6ec7003adb418cfe7ab681c8     2583 Packages.gz
+ f1ba33b6370bb026b83e2974f76fbf519e9da9dd     2749 Packages.bz2
+SHA256:
+ 6b4f9c9a5c8ba0a963338ce9932b622d03c34172a251f79d2a486a76514e7e6e     6473 Packages
+ 9d833e4f935dfdb50397d618c390ceb34dfff0cb4621eb311465e7a7915f4161     2583 Packages.gz
+ c685364b5b1c425e8917f9d914cebddc25aad8b7125196d3667c27bddf89acb8     2749 Packages.bz2
+SHA512:
+ 0ee5a41b15a3e52b081c709f6d8bccd798f1e7929994eddc937d156380b1dadc8d06e4fc32524adec272aba22dc042aec0d2fe083222859139118bff958089a7     6473 Packages
+ 7dca99d740bc182babf36574f650e175d6517ea002727a370468f2e1868cc443e0150e833119b267dd2c4f15a5531f8f9097dd1a63e1388f7eb154b8cfa91589     2583 Packages.gz
+ d6b3086fc128ea06ea5eb632588570585113daad15341e9b6c1aacaef1cfeb8eb875135ef15040c7297d5f682b230fe748c7358ab9ec1b406e896755541bef62     2749 Packages.bz2
