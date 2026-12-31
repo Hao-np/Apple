@@ -1,25 +1,25 @@
-Origin: Nebula Repo
-Label: Nebula Repo
+Origin: NP Repo
+Label: NP Repo
 Suite: stable
 Version: 1.0.0
 Codename: ios
-Date: Thu, 31 Dec 2026 00:16:32 UTC
+Date: Thu, 31 Dec 2026 01:08:42 UTC
 Architectures: iphoneos-arm iphoneos-arm64
 Components: main
 Description: 精选 iOS 越狱插件与效率工具 · 适配 iOS 4 – iOS 14
 MD5Sum:
- ee16b63d4959fd542142a6ce8af66ba5     6442 Packages
- 5247bacb20fd8a4ca3df555ce0b5cdb4     2584 Packages.gz
- 8e2b2652af4bb68637ea98089b68a74f     2734 Packages.bz2
+ 9e0598a6cca6876fcb1e0e90bc3d8239     6344 Packages
+ cb8156fde8ef42c92d417018baf00835     2584 Packages.gz
+ 57cda636d0f1f5f54aeccab5e81f38db     2746 Packages.bz2
 SHA1:
- 89b5bbd47ab421c986d7167daf4aa7056e6ca998     6442 Packages
- caa691304bd2492ea728ec8d70d34402a76c1eaa     2584 Packages.gz
- 8a0ba1096f2fa81aa706086186c26e500ff6682a     2734 Packages.bz2
+ 1a277546f208e9957772f43fa5cd49dd51d7b8d6     6344 Packages
+ dd9d47668fb5a7e9ae11b9d5fc7bbede670d92b2     2584 Packages.gz
+ fb2bcf41f1abb80616118162bd17bdecfc6e7064     2746 Packages.bz2
 SHA256:
- 068cdc7e0fd5b8172e3b526287616f4502b93cc4416be378eab441c89e07e5e7     6442 Packages
- 74fbba4a6a79747de2a7976db7555bcef3cdc2eb2413c3e71f4c9836ac737264     2584 Packages.gz
- 8d685a7c9dc19ebc101261e6933cc80b68bade4b9216125591af357e28488c2d     2734 Packages.bz2
+ efe2020883f351c13a5207a798f6233bb4ee71fc8d20dda9902f4f808f522b9e     6344 Packages
+ f129009493225f3ef4f018cb8241691963bbb6a693ce14ead7b19c081b70b244     2584 Packages.gz
+ 25121577eb6abebc3180bd05b2b945283bee78f194cd3cfbd1cfa610830ea39d     2746 Packages.bz2
 SHA512:
- 7e57912831baec5d954b8b4066ddb3ba2234274c61d15bddc903775d3f07cf2ff7b0b10c4c571097fec86394422e8a6c4679e0fc25f1e069bd13ca29ad692896     6442 Packages
- c93d0e0cef2efe0ac1229768a0c832e278f7e2b5cce59f130417bb846a34e9dc515fa5056471f2dcca55c1348554ddf7d8fd319b6469385ce5829a563713ee5f     2584 Packages.gz
- aa9b3623ce6a4f14d7c8d595c9da5770df00120038a86a961501e3a9d82b48b15f3c1ec16e18171b1c45beac8e1070bf2c0dd58b4a63360f65f4c7030db0feee     2734 Packages.bz2
+ c2cafa9397fd3a11c234f50e4f1c375b469e7e2b7b3df047cd0440fbd5a399936e2dbbbb88be580c200bf0efcdcea8b41b1a938d7169b9e068385810a5c9247a     6344 Packages
+ 6220ce48bb5339f47c49445daedcef0794b623ec353f07d98045d46816e2de89589363825d90e2a6aabbcd62f32f286246b535064f49a2f9da448866cda3eb08     2584 Packages.gz
+ 51b7411772af0ae1aec2eb7b5d596d73e761c98ca73c6e0f1579f02eeb5bacca0d6f7e9c667a6cce971c38c500e017e92576a259da29cf1e95bdfad598437203     2746 Packages.bz2

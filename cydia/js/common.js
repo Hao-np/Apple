@@ -71,25 +71,15 @@
     return null;
   };
 
-  /* 图标：渐变兜底 + 图片覆盖；全部通过内联样式，不依赖 CSS 变量 */
+  /* 默认插件图标（未上传图标时使用） */
+  NB.defaultIcon = "./static/img/unknown.png";
+
+  /* 图标：未上传时显示默认图片 unknown.png，加载失败同样回退 */
   NB.iconHtml = function (pkg, cls) {
-    var seed = String((pkg && (pkg.id || pkg.name)) || "nebula");
-    var hue;
-    if (pkg && typeof pkg.hue === "number" && !isNaN(pkg.hue)) {
-      hue = pkg.hue;
-    } else {
-      hue = 0;
-      for (var i = 0; i < seed.length; i++) hue = (hue * 31 + seed.charCodeAt(i)) % 360;
-    }
-    hue = ((hue % 360) + 360) % 360;
-    var c1 = "hsl(" + hue + ",72%,66%)";
-    var c2 = "hsl(" + hue + ",68%,46%)";
-    var style = "background-color:#3498DB;background-image:-webkit-linear-gradient(135deg," + c1 + "," + c2 +
-      ");background-image:linear-gradient(135deg," + c1 + "," + c2 + ")";
-    var img = pkg && pkg.icon
-      ? '<img src="' + NB.esc(NB.asset(pkg.icon)) + '" alt="" onerror="this.style.display=\'none\'">'
-      : "";
-    return '<span class="app-icon ' + (cls || "") + '" style="' + style + '">' + img + "</span>";
+    var src = pkg && pkg.icon ? NB.asset(pkg.icon) : NB.defaultIcon;
+    return '<span class="app-icon ' + (cls || "") + '">' +
+      '<img src="' + NB.esc(src) + '" alt="" onerror="this.onerror=null;this.src=\'' + NB.defaultIcon + '\'">' +
+      "</span>";
   };
 
   /* 仓库实际可访问地址：配置为占位符（或本地预览）时改用当前访问地址 */

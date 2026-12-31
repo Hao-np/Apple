@@ -39,7 +39,7 @@
     for (i = rawVersions.length - 1; i >= 0; i--) versions.push(rawVersions[i]);
     var latest = versions[0] || { version: pkg.version, size: pkg.size, filename: "", date: pkg.updated };
     var shots = pkg.screenshots || [];
-    var icon = NB.asset(pkg.icon) || CYDIA_ICON;
+    var icon = NB.asset(pkg.icon) || NB.defaultIcon;
     var sheetIcon = NB.asset(meta.icon) || CYDIA_ICON;
     var sourceUrl = NB.effectiveUrl(meta);
     var shareLink = NB.cydiaLink(sourceUrl);
@@ -53,7 +53,7 @@
     /* 2) 头部：图标、名称、版本 */
     html += '<div id="header">' +
       '<img class="icon" src="' + NB.esc(icon) + '" alt="" style="width: 64px; height: 64px; vertical-align: top;" ' +
-      'onerror="this.onerror=null;this.src=\'' + CYDIA_ICON + '\'">' +
+      'onerror="this.onerror=null;this.src=\'' + NB.defaultIcon + '\'">' +
       '<div id="content"><p id="name">' + NB.esc(pkg.name) + "</p>" +
       '<p id="latest">' + NB.esc(latest.version) + "</p>" +
       '<div id="extra"><p></p></div></div></div>';
@@ -167,7 +167,7 @@
 
   NB.loadRepo(function (repo, err) {
     if (err || !repo) {
-      emptyPanel("无法读取仓库数据", "请确认 docs/repo.json 已生成，并通过 HTTP(S) 访问。");
+      emptyPanel("无法读取仓库数据", "请确认 cydia/repo.json 已生成，并通过 HTTP(S) 访问。");
       return;
     }
     var meta = repo.repo || {};

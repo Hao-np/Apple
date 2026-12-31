@@ -1,7 +1,7 @@
 /* 发布页（depiction）扩展样式：基于 menes 的 Cydia pinstripe 主题，兼容 iOS 4+ */
 html { background: #efeff4; }
 panel > fieldset { min-width: 0; max-width: 100%; }
-body { font-family: "RepoFont", "RepoCJK", -apple-system, "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+body { font-family: "RepoFont", "ZCOOL KuaiLe", "Noto Sans SC", -apple-system, "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
 
 /* 文本块（软件介绍 / 更新日志） */
 panel .pkg-intro p { text-align: left; word-break: break-word; word-wrap: break-word; }

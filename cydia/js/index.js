@@ -278,7 +278,7 @@
 
   NB.loadRepo(function (repo, err) {
     if (err || !repo) {
-      showError("请确认已执行构建并生成 docs/repo.json，且通过 HTTP(S) 访问本页面。");
+      showError("请确认已执行构建并生成 cydia/repo.json，且通过 HTTP(S) 访问本页面。");
       return;
     }
     apply(repo);

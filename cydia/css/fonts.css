@@ -1,18 +1,11 @@
-/* 本地字体：Outfit（西文/数字）与悠哉字体 Yozai（中文），均为 SIL OFL 1.1
+/* 本地字体：站酷快乐体 ZCOOL KuaiLe（与 haonp.top 相同的字体），SIL OFL 1.1
    多格式回退：woff2（新系统）→ woff（iOS 6 等）→ ttf（iOS 4/5 等） */
 @font-face {
   font-family: "RepoFont";
-  src: url("../static/fonts/outfit.woff2") format("woff2"),
-       url("../static/fonts/outfit.woff") format("woff"),
-       url("../static/fonts/outfit.ttf") format("truetype");
+  src: url("../static/fonts/zcool-kuaile.woff2") format("woff2"),
+       url("../static/fonts/zcool-kuaile.woff") format("woff"),
+       url("../static/fonts/zcool-kuaile.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
-}
-@font-face {
-  font-family: "RepoCJK";
-  src: url("../static/fonts/yozai.woff2") format("woff2"),
-       url("../static/fonts/yozai.woff") format("woff"),
-       url("../static/fonts/yozai.ttf") format("truetype");
-  font-weight: 500;
-  font-style: normal;
+  font-display: swap;
 }

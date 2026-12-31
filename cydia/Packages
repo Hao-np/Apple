@@ -6,8 +6,8 @@ Section: Themes
 Maintainer: Nebula Team <maintainer@example.com>
 Author: Nebula Team
 Name: Aurora 主题
-Depiction: https://yourname.github.io/cydia-repo/detail.html?id=com.nebula.aurora
-Icon: https://yourname.github.io/cydia-repo/icons/com.nebula.aurora.png
+Depiction: http://apple.haonp.top/cydia/detail.html?id=com.nebula.aurora
+Icon: http://apple.haonp.top/cydia/icons/com.nebula.aurora.png
 Description: 极光渐变风格的图标、控制中心与设置界面主题
  Aurora 是一套以极光为灵感的系统主题。
  .
@@ -33,10 +33,10 @@ Section: Tweaks
 Maintainer: Nebula Team <maintainer@example.com>
 Author: Nebula Team
 Name: 星云示例插件
-Depiction: https://yourname.github.io/cydia-repo/detail.html?id=com.nebula.demotweak
-Icon: https://yourname.github.io/cydia-repo/icons/com.nebula.demotweak.png
+Depiction: http://apple.haonp.top/cydia/detail.html?id=com.nebula.demotweak
+Icon: http://apple.haonp.top/cydia/icons/com.nebula.demotweak.png
 Description: 为 iPhone 带来灵动岛增强与手势自定义的示例插件
- 这是 Nebula Repo 自带的演示插件，用来展示越狱源的完整能力：
+ 这是 NP Repo 自带的演示插件，用来展示越狱源的完整能力：
  .
  • 灵动岛实时活动常驻显示，支持音乐、计时与导航
  • 长按手势自定义快捷动作，可绑定锁屏与主屏幕
@@ -62,10 +62,10 @@ Section: Tweaks
 Maintainer: Nebula Team <maintainer@example.com>
 Author: Nebula Team
 Name: 星云示例插件
-Depiction: https://yourname.github.io/cydia-repo/detail.html?id=com.nebula.demotweak
-Icon: https://yourname.github.io/cydia-repo/icons/com.nebula.demotweak.png
+Depiction: http://apple.haonp.top/cydia/detail.html?id=com.nebula.demotweak
+Icon: http://apple.haonp.top/cydia/icons/com.nebula.demotweak.png
 Description: 为 iPhone 带来灵动岛增强与手势自定义的示例插件
- 这是 Nebula Repo 自带的演示插件，用来展示越狱源的完整能力：
+ 这是 NP Repo 自带的演示插件，用来展示越狱源的完整能力：
  .
  • 灵动岛实时活动常驻显示，支持音乐、计时与导航
  • 长按手势自定义快捷动作，可绑定锁屏与主屏幕
@@ -91,8 +91,8 @@ Section: Tweaks
 Maintainer: Nebula Team <maintainer@example.com>
 Author: Nebula Team
 Name: FocusFlow 专注模式
-Depiction: https://yourname.github.io/cydia-repo/detail.html?id=com.nebula.focusflow
-Icon: https://yourname.github.io/cydia-repo/icons/com.nebula.focusflow.png
+Depiction: http://apple.haonp.top/cydia/detail.html?id=com.nebula.focusflow
+Icon: http://apple.haonp.top/cydia/icons/com.nebula.focusflow.png
 Description: 为专注模式添加强制应用白名单与自动切换规则
  FocusFlow 把 iOS 的专注模式变成真正可用的效率工具。
  .
@@ -118,8 +118,8 @@ Section: Utilities
 Maintainer: Nebula Team <maintainer@example.com>
 Author: Nebula Team
 Name: QuickClear 通知清理
-Depiction: https://yourname.github.io/cydia-repo/detail.html?id=com.nebula.quickclear
-Icon: https://yourname.github.io/cydia-repo/icons/com.nebula.quickclear.png
+Depiction: http://apple.haonp.top/cydia/detail.html?id=com.nebula.quickclear
+Icon: http://apple.haonp.top/cydia/icons/com.nebula.quickclear.png
 Description: 一键清理通知中心与锁屏堆积的通知，支持自动规则
  通知中心堆满了吗？QuickClear 让清理变得优雅而迅速。
  .

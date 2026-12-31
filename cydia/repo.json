@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T08:16:32+08:00",
+  "generatedAt": "2026-12-31T09:08:42+08:00",
   "repo": {
-    "name": "Nebula Repo",
-    "label": "Nebula Repo",
+    "name": "NP Repo",
+    "label": "NP Repo",
     "description": "精选 iOS 越狱插件与效率工具 · 适配 iOS 4 – iOS 14",
-    "url": "https://yourname.github.io/cydia-repo/",
-    "homepage": "https://github.com/YOURNAME/cydia-repo",
+    "url": "http://apple.haonp.top/cydia/",
+    "homepage": "http://apple.haonp.top/cydia/",
     "maintainer": "Nebula Team <maintainer@example.com>",
     "author": "Nebula Team",
     "icon": "icons/repo-icon.png",
@@ -16,13 +16,13 @@
     "packageCount": 4,
     "totalDownloads": 2,
     "updated": "2026-12-31",
-    "addToCydia": "cydia://url/https://cydia.saurik.com/api/share#?source=https%3A%2F%2Fyourname.github.io%2Fcydia-repo%2F",
+    "addToCydia": "cydia://url/https://cydia.saurik.com/api/share#?source=http%3A%2F%2Fapple.haonp.top%2Fcydia%2F",
     "footer": {
       "since": "2026-01-01",
       "icp": "",
       "icpUrl": "",
       "github": "https://github.com/YOURNAME/cydia-repo",
-      "homepage": "https://github.com/YOURNAME/cydia-repo"
+      "homepage": "http://apple.haonp.top/cydia/"
     }
   },
   "sections": [
@@ -102,7 +102,7 @@
       "name": "星云示例插件",
       "version": "1.2.0",
       "summary": "为 iPhone 带来灵动岛增强与手势自定义的示例插件",
-      "description": "这是 Nebula Repo 自带的演示插件，用来展示越狱源的完整能力：\n\n• 灵动岛实时活动常驻显示，支持音乐、计时与导航\n• 长按手势自定义快捷动作，可绑定锁屏与主屏幕\n• 震动强度五档可调，自动适配系统深色模式\n• 原生 arm 构建，适配 iOS 4 – 14\n\n上传该 DEB 后，构建脚本会自动解析 control 文件、生成 APT 索引，并把图标、截图与版本历史展示在源站页面上。",
+      "description": "这是 NP Repo 自带的演示插件，用来展示越狱源的完整能力：\n\n• 灵动岛实时活动常驻显示，支持音乐、计时与导航\n• 长按手势自定义快捷动作，可绑定锁屏与主屏幕\n• 震动强度五档可调，自动适配系统深色模式\n• 原生 arm 构建，适配 iOS 4 – 14\n\n上传该 DEB 后，构建脚本会自动解析 control 文件、生成 APT 索引，并把图标、截图与版本历史展示在源站页面上。",
       "section": "Tweaks",
       "sectionName": "插件",
       "author": "Nebula Team",
