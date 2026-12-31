@@ -1,42 +1,27 @@
-/* 发布页（depiction）扩展样式：基于 menes 的 Cydia pinstripe 主题，补充截图、依赖、版本历史等 */
-@font-face {
-  font-family: "RepoFont";
-  src: url("../static/fonts/outfit.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "RepoCJK";
-  src: url("../static/fonts/yozai.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
+/* 发布页（depiction）扩展样式：基于 menes 的 Cydia pinstripe 主题，兼容 iOS 4+ */
 html { background: #efeff4; }
 panel > fieldset { min-width: 0; max-width: 100%; }
 body { font-family: "RepoFont", "RepoCJK", -apple-system, "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
 
 /* 文本块（软件介绍 / 更新日志） */
-panel .pkg-intro p { text-align: left; word-break: break-word; }
+panel .pkg-intro p { text-align: left; word-break: break-word; word-wrap: break-word; }
 panel .pkg-intro p:first-child { margin-top: 0; }
 panel .pkg-intro p:last-child { margin-bottom: 0; }
 
 /* 截图横向滚动 */
 panel fieldset > div.pkg-shots {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
   margin: 0;
-  padding: 12px 15px;
+  padding: 12px 12px 12px 15px;
+  white-space: nowrap;
+  overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  font-size: 0;
 }
 panel fieldset > div.pkg-shots::-webkit-scrollbar { display: none; }
 panel .pkg-shots > .pkg-shot {
-  flex: none;
-  margin: 0;
+  display: inline-block;
+  vertical-align: top;
+  margin: 0 10px 0 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -50,23 +35,24 @@ panel .pkg-shot img {
   width: auto;
   height: 250px;
   border-radius: 10px;
+  -webkit-border-radius: 10px;
   border: 1px solid rgba(0, 0, 0, .08);
   background: #efeff4;
 }
 
 /* 依赖标签 */
 panel fieldset > div.pkg-deps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin: 0;
-  padding: 12px 15px;
+  padding: 10px 15px 4px;
+  font-size: 0;
 }
 panel .pkg-deps .dep-tag {
   display: inline-block;
-  margin: 0;
+  vertical-align: top;
+  margin: 0 8px 8px 0;
   padding: 5px 10px;
   border-radius: 8px;
+  -webkit-border-radius: 8px;
   background: #efeff4;
   color: #3a3a3c;
   font-size: 14px;
@@ -80,6 +66,7 @@ panel .ver-tag {
   margin-left: 6px;
   padding: 1px 6px;
   border-radius: 6px;
+  -webkit-border-radius: 6px;
   background: #efeff4;
   color: #6d6d72 !important;
   font-size: 11px;
@@ -91,10 +78,7 @@ panel .ver-tag {
 panel fieldset.versions > a > div > div { padding-top: 11px; padding-bottom: 11px; }
 
 /* 源信息（与参考站一致） */
-panel fieldset.source > div.source-description {
-  padding: 9px 16px;
-  min-height: 43px;
-}
+panel fieldset.source > div.source-description { padding: 9px 16px; min-height: 43px; }
 panel fieldset.source > div.source-description,
 panel fieldset.source > div.source-description p {
   display: block;
@@ -126,22 +110,16 @@ panel div#footer a { color: #6d6d72; }
   bottom: 0;
   left: 0;
   z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  display: table;
+  width: 100%;
+  height: 100%;
   background: rgba(0, 0, 0, .92);
   cursor: zoom-out;
   -webkit-tap-highlight-color: transparent;
 }
 #lightbox[hidden] { display: none !important; }
-#lightbox img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  border-radius: 8px;
-  object-fit: contain;
-}
+#lightboxInner { display: table-cell; vertical-align: middle; text-align: center; padding: 16px; }
+#lightbox img { display: inline-block; max-width: 100%; max-height: 100%; border-radius: 8px; -webkit-border-radius: 8px; }
 
 @media (min-width: 700px) {
   body { width: 480px; }

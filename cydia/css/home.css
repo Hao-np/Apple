@@ -1,32 +1,4 @@
-/* 首页样式：沿用 apt.rainyday.top 的视觉风格，并为搜索 / 分类 / 排序 / 统计等扩展功能补充样式 */
-@font-face {
-  font-family: "RepoFont";
-  src: url("../static/fonts/outfit.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "RepoCJK";
-  src: url("../static/fonts/yozai.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-:root {
-  --accent: #14ffb1;
-  --on-accent: #ffffff;
-  --bg: #f2f2f7;
-  --card: #ffffff;
-  --sep: #e5e5ea;
-  --text: #000000;
-  --muted: #8e8e93;
-  --muted-2: #6e6e73;
-  --faint: #aeaeb2;
-  --tap: #f2f2f7;
-}
-
+/* 首页样式：兼容 iOS 4-14 Safari（无 CSS 变量 / flex / grid / gap / object-fit） */
 * { -webkit-box-sizing: border-box; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 html, body { margin: 0; padding: 0; }
@@ -34,131 +6,84 @@ body {
   font-family: "RepoFont", "RepoCJK", -apple-system, "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 16px;
   line-height: 1.5;
-  color: var(--text);
-  background: var(--bg);
+  color: #000000;
+  background: #f2f2f7;
   text-align: center;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 img { border: 0; }
-main, header, footer, nav, section, article { display: block; }
+main, header, footer, section { display: block; }
 a { color: #1976d2; text-decoration: none; -webkit-tap-highlight-color: rgba(0, 0, 0, .1); }
 button, select, input { font-family: inherit; }
 [hidden] { display: none !important; }
 
-.apt-main { min-height: 480px; min-height: 100vh; padding: 40px 20px; }
+/* 图标（图片加载失败时露出渐变底色） */
+.app-icon { position: relative; display: inline-block; overflow: hidden; vertical-align: top; }
+.app-icon img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; }
+
+.apt-main { padding: 36px 20px 0; }
 .apt-wrapper { max-width: 600px; margin: 0 auto; }
 
-/* ---------------- 头部 ---------------- */
-.apt-header { margin-bottom: 40px; }
+/* 头部 */
+.apt-header { margin-bottom: 36px; }
 .apt-icon {
   display: block;
   width: 90px;
   height: 90px;
   margin: 0 auto 20px;
   border-radius: 20px;
-  background: var(--accent);
-  object-fit: cover;
+  -webkit-border-radius: 20px;
+  background: #3498DB;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
-.apt-title {
-  margin: 0 0 10px;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--text);
-  letter-spacing: .3px;
-  word-break: break-word;
-}
-.apt-sub {
-  margin: 0 auto 25px;
-  max-width: 34em;
-  font-size: 17px;
-  line-height: 1.4;
-  font-weight: 400;
-  color: var(--muted);
-  word-break: break-word;
-}
+.apt-title { margin: 0 0 10px; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: .3px; word-wrap: break-word; }
+.apt-sub { margin: 0 auto 24px; max-width: 34em; font-size: 17px; line-height: 1.4; color: #8e8e93; word-wrap: break-word; }
 .apt-btn {
   display: inline-block;
   min-width: 200px;
   padding: 14px 40px;
-  border: 0;
   border-radius: 12px;
-  background: var(--accent);
-  color: var(--on-accent);
+  -webkit-border-radius: 12px;
+  background: #3498DB;
+  color: #ffffff;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
 }
 .apt-btn:active { opacity: .6; }
 
-/* ---------------- 分组标题与卡片列表 ---------------- */
-.apt-section {
-  margin: 0 0 8px 16px;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: .02em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-  text-align: left;
-}
-.apt-section-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-right: 16px;
-}
-.apt-count {
-  flex: none;
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--muted);
-}
-.apt-list {
-  margin-bottom: 30px;
-  background: var(--card);
-  border-radius: 12px;
-  overflow: hidden;
-  text-align: left;
-}
-.apt-item { padding: 16px; border-bottom: 1px solid var(--sep); }
-.apt-item:last-child { border-bottom: 0; }
+/* 分组标题与卡片 */
+.apt-section { margin: 0 0 8px 16px; font-size: 13px; letter-spacing: .02em; color: #6e6e73; text-align: left; }
+.apt-section-row { display: table; width: 100%; margin: 0 0 8px; padding: 0; }
+.apt-section-title { display: table-cell; padding-left: 16px; font-size: 13px; letter-spacing: .02em; color: #6e6e73; text-align: left; }
+.apt-count { display: table-cell; width: 1%; padding-right: 16px; font-size: 12px; color: #8e8e93; text-align: right; white-space: nowrap; }
+.apt-list { margin: 0 0 28px; background: #ffffff; border-radius: 12px; -webkit-border-radius: 12px; overflow: hidden; text-align: left; }
+.apt-list > * { border-top: 1px solid #e5e5ea; }
+.apt-list > :first-child { border-top: 0; }
+.apt-item { padding: 16px; }
 .apt-link { display: block; color: inherit; }
-.apt-link:active { background: var(--tap); }
-.apt-label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 13px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.repo-url { color: var(--accent); font-size: 15px; word-break: break-all; }
-.apt-item-title {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--text);
-}
-.apt-item-desc { display: block; font-size: 15px; line-height: 1.3; color: var(--muted); }
-.apt-footer { margin-top: 40px; font-size: 13px; line-height: 1.7; color: var(--faint); }
+.apt-link:active { background: #f2f2f7; }
+.apt-label { display: block; margin-bottom: 6px; font-size: 13px; color: #8e8e93; }
+.repo-url { color: #3498DB; font-size: 15px; word-break: break-all; }
+.apt-item-title { display: block; margin-bottom: 4px; font-size: 17px; font-weight: 500; color: #000000; }
+.apt-item-desc { display: block; font-size: 15px; line-height: 1.3; color: #8e8e93; }
+.apt-note { font-size: 15px; line-height: 1.4; color: #8e8e93; }
 
-/* ---------------- 源地址与统计（扩展） ---------------- */
-.apt-addr { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* 源地址、复制与统计 */
+.apt-addr { display: table; width: 100%; }
+.apt-addr-url { display: table-cell; vertical-align: middle; padding-right: 12px; }
+.apt-addr-btn { display: table-cell; width: 1%; vertical-align: middle; white-space: nowrap; }
 .apt-copy {
-  flex: none;
   min-width: 54px;
   padding: 6px 12px;
   border: 0;
   border-radius: 8px;
-  background: rgba(0, 0, 0, .05);
-  color: var(--accent);
+  -webkit-border-radius: 8px;
+  background: #f0f0f2;
+  color: #3498DB;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
@@ -167,70 +92,70 @@ button, select, input { font-family: inherit; }
   appearance: none;
 }
 .apt-copy:active { opacity: .55; }
-.apt-copy[data-state="done"] { color: var(--muted-2); }
-.apt-item.apt-item-desc { padding: 16px; }
+.apt-copy[data-state="done"] { color: #6e6e73; }
+.apt-stats { display: table; width: 100%; table-layout: fixed; }
+.apt-stat { display: table-cell; width: 33.33%; padding: 13px 4px; text-align: center; border-left: 1px solid #e5e5ea; }
+.apt-stat:first-child { border-left: 0; }
+.apt-stat b { display: block; font-size: 19px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; }
+.apt-stat span { display: block; margin-top: 2px; font-size: 11px; letter-spacing: .04em; color: #8e8e93; }
 
-.apt-stats { display: flex; border-top: 1px solid var(--sep); }
-.apt-stat { flex: 1 1 0; min-width: 0; padding: 13px 6px 12px; text-align: center; }
-.apt-stat + .apt-stat { border-left: 1px solid var(--sep); }
-.apt-stat b {
-  display: block;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* 搜索、排序与分类 */
+.apt-toolbar { margin-bottom: 24px; text-align: left; }
+.apt-search-row { display: table; width: 100%; margin-bottom: 12px; }
+.apt-search-cell { display: table-cell; vertical-align: middle; }
+.apt-sort-cell { display: table-cell; width: 108px; padding-left: 10px; vertical-align: middle; }
+.apt-search { position: relative; height: 42px; background: #ffffff; border-radius: 10px; -webkit-border-radius: 10px; }
+.apt-search-icon {
+  position: absolute;
+  top: 13px;
+  left: 12px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #8e8e93;
+  border-radius: 50%;
+  -webkit-border-radius: 50%;
 }
-.apt-stat span {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--muted);
+.apt-search-icon:after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 7px;
+  height: 2px;
+  background: #8e8e93;
+  -webkit-transform: rotate(45deg);
+  transform: rotate(45deg);
 }
-
-/* ---------------- 搜索 / 排序 / 分类（扩展） ---------------- */
-.apt-toolbar { margin-bottom: 26px; text-align: left; }
-.apt-search-row { display: flex; gap: 10px; margin-bottom: 12px; }
-.apt-search {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 10px 0 12px;
-  background: var(--card);
-  border-radius: 10px;
-}
-.apt-search svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
 .apt-search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 100%;
-  padding: 0 8px;
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 0 32px 0 35px;
   border: 0;
   outline: 0;
   background: transparent;
   font-size: 16px;
-  color: var(--text);
+  color: #000000;
   -webkit-appearance: none;
   appearance: none;
+  -webkit-border-radius: 10px;
+  border-radius: 10px;
 }
-.apt-search input::placeholder { color: var(--faint); }
+.apt-search input::-webkit-input-placeholder { color: #aeaeb2; }
 .apt-search input::-webkit-search-cancel-button { display: none; }
 .apt-clear {
-  flex: none;
+  position: absolute;
+  top: 10px;
+  right: 6px;
   width: 22px;
   height: 22px;
   padding: 0;
   border: 0;
   border-radius: 50%;
+  -webkit-border-radius: 50%;
   background: #e5e5ea;
   color: #8e8e93;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 22px;
   text-align: center;
   cursor: pointer;
@@ -238,39 +163,28 @@ button, select, input { font-family: inherit; }
   appearance: none;
 }
 .apt-sort {
-  flex: none;
+  display: block;
+  width: 100%;
   height: 42px;
-  padding: 0 30px 0 14px;
+  padding: 0 6px;
   border: 0;
   border-radius: 10px;
-  background-color: var(--card);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 11px center;
-  color: var(--text);
-  font-size: 15px;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
+  -webkit-border-radius: 10px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 14px;
 }
-.apt-chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
+.apt-chips { white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; font-size: 0; }
 .apt-chips::-webkit-scrollbar { display: none; }
 .chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  display: inline-block;
+  vertical-align: top;
+  margin: 0 8px 0 0;
+  padding: 8px 12px;
   border: 0;
   border-radius: 999px;
-  background: var(--card);
+  -webkit-border-radius: 999px;
+  background: #ffffff;
   color: #3a3a3c;
   font-size: 14px;
   line-height: 1.2;
@@ -279,69 +193,32 @@ button, select, input { font-family: inherit; }
   appearance: none;
 }
 .chip:active { opacity: .65; }
-.chip .count { font-size: 12px; color: var(--muted); }
-.chip.active { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-.chip.active .count { color: var(--on-accent); opacity: .78; }
+.chip .count { margin-left: 6px; font-size: 12px; color: #8e8e93; }
+.chip.active { background: #3498DB; color: #ffffff; font-weight: 600; }
+.chip.active .count { color: #ffffff; opacity: .78; }
 
-/* ---------------- 软件列表条目（扩展图标与元信息） ---------------- */
-.app-icon {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-  background: linear-gradient(135deg, hsl(var(--h, 250) 72% 66%), hsl(var(--h, 250) 68% 46%));
-}
-.app-icon img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.apt-pkg-head { display: flex; align-items: center; gap: 12px; }
-.apt-pkg-icon { flex: none; width: 46px; height: 46px; border-radius: 11px; }
-.apt-pkg-main { flex: 1 1 auto; min-width: 0; display: block; }
-.apt-pkg .apt-item-title {
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.apt-pkg-ver { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
-.apt-pkg-meta {
-  display: block;
-  font-size: 13px;
-  line-height: 1.3;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.apt-pkg .apt-item-desc {
-  margin-top: 10px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+/* 软件列表条目 */
+.apt-pkg-head { display: table; width: 100%; }
+.apt-pkg-iconwrap { display: table-cell; width: 58px; vertical-align: top; }
+.apt-pkg-icon { display: block; width: 46px; height: 46px; border-radius: 11px; -webkit-border-radius: 11px; }
+.apt-pkg-main { display: table-cell; vertical-align: top; }
+.apt-pkg .apt-item-title { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apt-pkg-ver { margin-left: 6px; font-size: 13px; font-weight: 400; color: #8e8e93; }
+.apt-pkg-meta { display: block; font-size: 13px; line-height: 1.3; color: #8e8e93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apt-pkg .apt-item-desc { margin-top: 10px; max-height: 38px; overflow: hidden; }
 
-/* ---------------- 空状态 / 加载 / 错误 ---------------- */
-.apt-empty, .apt-error, .apt-loading { text-align: center; color: var(--muted); }
+/* 空状态与错误 */
+.apt-empty, .apt-error, .apt-loading { text-align: center; color: #8e8e93; }
 .apt-empty, .apt-error { padding: 34px 18px; font-size: 15px; line-height: 1.5; }
-.apt-empty b, .apt-error b {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text);
-}
+.apt-empty b, .apt-error b { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 600; color: #000000; }
+.apt-empty-btn-wrap { margin-top: 14px; }
 .apt-empty-btn {
-  margin-top: 14px;
   padding: 8px 18px;
   border: 0;
   border-radius: 9px;
-  background: rgba(0, 0, 0, .05);
-  color: var(--accent);
+  -webkit-border-radius: 9px;
+  background: #f0f0f2;
+  color: #3498DB;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -350,13 +227,67 @@ button, select, input { font-family: inherit; }
 }
 .apt-loading { padding: 28px 16px; font-size: 15px; }
 
+/* 页脚（波浪 + 站点信息 + 运行时间 / 备案 / GitHub） */
+.site-footer { position: relative; margin-top: 48px; overflow: hidden; text-align: center; }
+.footer-waves { height: 56px; line-height: 0; font-size: 0; }
+.waves { display: block; width: 100%; height: 56px; }
+.footer-content { padding: 0 20px 30px; background: #ffffff; background: rgba(255, 255, 255, .94); }
+.footer-divider { max-width: 980px; height: 3px; margin: 0 auto 22px; border-radius: 999px; -webkit-border-radius: 999px; background: #e5e5ea; }
+.footer-main { display: table; width: 100%; max-width: 980px; margin: 0 auto; text-align: left; }
+.footer-info { display: table-cell; vertical-align: middle; }
+.footer-links { display: table-cell; vertical-align: middle; text-align: right; }
+.footer-logo { margin-bottom: 4px; }
+.logo-text { font-size: 26px; font-weight: 700; color: #3498DB; letter-spacing: -.3px; vertical-align: middle; }
+.logo-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  -webkit-border-radius: 50%;
+  background: #3498DB;
+  vertical-align: middle;
+}
+.footer-copyright { margin: 0; font-size: 13px; color: #6e6e73; }
+.footer-copyright a { color: #3498DB; }
+.footer-link {
+  display: inline-block;
+  margin: 4px 0 4px 8px;
+  padding: 7px 12px;
+  border: 1px solid #e5e8ec;
+  border-radius: 999px;
+  -webkit-border-radius: 999px;
+  background: #f2f3f5;
+  color: #333333;
+  font-size: 13px;
+  line-height: 1.3;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.footer-link:active { border-color: #3498DB; }
+
+@media (max-width: 600px) {
+  .footer-main, .footer-info, .footer-links { display: block; width: auto; }
+  .footer-info { text-align: center; margin-bottom: 14px; }
+  .footer-links { text-align: center; }
+  .footer-link { margin: 4px 3px; }
+}
+
 @media (max-width: 480px) {
-  .apt-main { padding: 28px 16px; }
+  .apt-main { padding: 28px 16px 0; }
   .apt-icon { width: 80px; height: 80px; }
   .apt-title { font-size: 24px; }
   .apt-sub { font-size: 16px; }
-  .apt-section { margin-left: 4px; }
-  .apt-section-row { padding-right: 4px; }
+  .apt-section-title { padding-left: 4px; }
+  .apt-count { padding-right: 4px; }
   .apt-btn { padding: 13px 34px; }
-  .apt-sort { padding: 0 26px 0 10px; font-size: 14px; background-position: right 9px center; }
+  .apt-sort-cell { width: 102px; padding-left: 8px; }
+  .apt-sort { padding: 0 4px; font-size: 13px; }
+}
+
+@media (max-width: 360px) {
+  .apt-stat { padding: 12px 2px; }
+  .apt-stat b { font-size: 15px; }
+  .apt-stat span { font-size: 10px; }
+  .apt-sort-cell { width: 96px; padding-left: 6px; }
 }
