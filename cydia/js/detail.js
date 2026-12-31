@@ -75,7 +75,7 @@
 
     /* 5) 截图 */
     if (shots.length) {
-      html += sectionTitle("截图") + '<fieldset><div class="pkg-shots">';
+      html += sectionTitle("截图") + '<fieldset class="shots-field"><div class="pkg-shots">';
       for (i = 0; i < shots.length; i++) {
         var full = NB.asset(shots[i]);
         html += '<button class="pkg-shot" type="button" data-full="' + NB.esc(full) + '" aria-label="查看截图">' +
