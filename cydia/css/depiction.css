@@ -14,9 +14,27 @@ panel .pkg-intro p { text-align: left; word-break: break-word; word-wrap: break-
 panel .pkg-intro p:first-child { margin-top: 0; }
 panel .pkg-intro p:last-child { margin-bottom: 0; }
 
-/* 截图横向滚动 */
-panel > fieldset.shots-field { overflow: hidden; }
-panel fieldset > div.pkg-shots {
+/* 截图卡片（用 div 而不是 fieldset：旧 WebKit 的 fieldset 会被 nowrap 内容撑宽，导致整页横向溢出） */
+panel > div.shots-field {
+  display: block;
+  position: relative;
+  margin: 9px 0;
+  background: #ffffff;
+  border-top: 1px solid #c8c7cc;
+  border-bottom: 1px solid #c8c7cc;
+  overflow: hidden;
+}
+.cytyle-faux panel > div.shots-field {
+  margin: 9px;
+  border: 1px solid #999999;
+  border-radius: 9px;
+  -webkit-border-radius: 9px;
+}
+.cytyle-flat.cytyle-hair panel > div.shots-field {
+  border-top-width: 0.5px;
+  border-bottom-width: 0.5px;
+}
+panel > div.shots-field > div.pkg-shots {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -28,7 +46,7 @@ panel fieldset > div.pkg-shots {
   -webkit-overflow-scrolling: touch;
   font-size: 0;
 }
-panel fieldset > div.pkg-shots::-webkit-scrollbar { display: none; }
+panel > div.shots-field > div.pkg-shots::-webkit-scrollbar { display: none; }
 panel .pkg-shots > .pkg-shot {
   display: inline-block;
   vertical-align: top;

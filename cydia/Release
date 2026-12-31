@@ -3,7 +3,7 @@ Label: NP Repo
 Suite: stable
 Version: 1.0.0
 Codename: ios
-Date: Thu, 31 Dec 2026 01:37:49 UTC
+Date: Thu, 31 Dec 2026 01:59:48 UTC
 Architectures: iphoneos-arm iphoneos-arm64
 Components: main
 Description: 精选 iOS 越狱插件与效率工具 · 适配 iOS 4 – iOS 14
